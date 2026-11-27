@@ -58,3 +58,8 @@ with 0 mismatches. Verdict after fixes is unchanged: no demonstrated edge on sid
 Open minor items: QB-change flag uses the actual starter (fine only if picks are made after
 inactives are announced); EW ratings start at 0 each franchise; holdout tables in summary.md show
 every model, so treat holdout comparisons beyond the chosen config as exploratory.
+
+## More experiments
+- `src/injuries.py` + `src/run_injuries.py` → `reports/injuries.md`: pre-game injury report × prior snap share.
+  This helps standalone models (holdout p≈0.03) but adds nothing on top of the closing line, so the market prices injuries.
+- `src/eda.py` → `reports/eda.md`: exploration, PCA, KMeans team styles, and 6 hypotheses with a Holm correction. None pass.
