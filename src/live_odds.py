@@ -1,6 +1,7 @@
 """Live NFL spreads + totals from The Odds API (works on the free plan).
 
-Cost: 2 credits per pull (1 region x 2 markets). Each pull is saved to
+Cost: 6 credits per pull (2 regions x 3 markets; us_ex = exchanges incl. Kalshi).
+Set BOOKS=kalshi to price and take bets only at Kalshi. Each pull is saved to
 data/live_odds/<timestamp>.csv, so over a season this builds our own record of
 early-week lines from many books.
 
@@ -30,8 +31,8 @@ URL = "https://api.the-odds-api.com/v4/sports/americanfootball_nfl/odds"
 
 
 def pull():
-    q = urllib.parse.urlencode(dict(apiKey=os.environ["ODDS_API_KEY"], regions="us",
-                                    markets="spreads,totals", oddsFormat="american"))
+    q = urllib.parse.urlencode(dict(apiKey=os.environ["ODDS_API_KEY"], regions="us,us_ex",
+                                    markets="h2h,spreads,totals", oddsFormat="american"))
     with urllib.request.urlopen(f"{URL}?{q}", timeout=60) as r:
         data = json.loads(r.read()); rem = r.headers.get("x-requests-remaining")
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H%M%SZ")
@@ -52,8 +53,12 @@ def pull():
     return df, rem
 
 
-def lines(df, games):
-    """Summarise one pull per game in nflverse conventions (+spread = home favoured)."""
+def lines(df, games, books=None):
+    """Summarise one pull per game in nflverse conventions (+spread = home favoured).
+    books: optional list of book keys (e.g. ["kalshi"]) to restrict to."""
+    books = books or [b for b in os.environ.get("BOOKS", "").split(",") if b]
+    if books:
+        df = df[df.book.isin(books)]
     g = games[games.result.isna()][["game_id", "home_team", "away_team"]]
     out = []
     for (h, a), x in df.groupby(["home", "away"]):
@@ -78,6 +83,10 @@ def lines(df, games):
             r.update(best_over_line=b.point, best_over_price=b.price, best_over_book=b.book)
             b = un.sort_values(["point", "price"], ascending=False).iloc[0]
             r.update(best_under_line=b.point, best_under_price=b.price, best_under_book=b.book)
+        ml = x[x.market == "h2h"]
+        if len(ml):
+            r["home_ml"] = ml[ml.side == "home"].price.max()
+            r["away_ml"] = ml[ml.side == "away"].price.max()
         r["n_books"] = x.book.nunique()
         out.append(r)
     return pd.DataFrame(out)

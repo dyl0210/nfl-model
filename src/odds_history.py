@@ -2,7 +2,7 @@
 
 One snapshot per week, taken Tuesday 18:00 UTC before the week's first game
 (two days before the Thursday opener) — after the previous week finishes, before
-injury reports and most line movement. Cost: 10 credits per snapshot (1 region x 1 market).
+injury reports and most line movement. Cost: 20 credits per snapshot (1 region x 2 markets).
 
   ODDS_API_KEY=... python3 src/odds_history.py 2025 2026
 
@@ -48,7 +48,7 @@ def fetch(ts, key):
     f = RAW / f"{ts.replace(':', '')}.json"
     if f.exists():
         return json.loads(f.read_text()), None
-    q = urllib.parse.urlencode(dict(apiKey=key, regions="us", markets="spreads",
+    q = urllib.parse.urlencode(dict(apiKey=key, regions="us", markets="spreads,totals",
                                     oddsFormat="american", date=ts))
     with urllib.request.urlopen(f"{URL}?{q}", timeout=60) as r:
         body = r.read(); remaining = r.headers.get("x-requests-remaining")
@@ -65,9 +65,11 @@ def parse(snap, season, week, games):
         m = wk[(wk.home_team == h) & (wk.away_team == a)]
         if m.empty:
             continue
-        home_pts, away_pts = [], []
+        home_pts, away_pts, tots = [], [], []
         for bk in ev.get("bookmakers", []):
             for mk in bk.get("markets", []):
+                if mk["key"] == "totals":
+                    tots += [o["point"] for o in mk["outcomes"] if o["name"] == "Over"]
                 if mk["key"] != "spreads":
                     continue
                 for o in mk["outcomes"]:
@@ -78,7 +80,10 @@ def parse(snap, season, week, games):
                          early_spread=-float(np.median(home_pts)),   # odds-api: home -3 => nflverse +3
                          n_books=len(home_pts),
                          best_home_line=-float(max(home_pts)),        # most points for a home bettor
-                         best_away_line=-float(min(home_pts))))
+                         best_away_line=-float(min(home_pts)),
+                         early_total=float(np.median(tots)) if tots else np.nan,
+                         best_over_line=float(min(tots)) if tots else np.nan,
+                         best_under_line=float(max(tots)) if tots else np.nan))
     return rows
 
 
@@ -86,7 +91,10 @@ def main(seasons):
     key = os.environ["ODDS_API_KEY"]
     games = pd.read_csv(ROOT / "data/games.csv")
     rows = []
+    now = pd.Timestamp.now(tz="UTC")
     for (s, w), ts in sorted(snapshot_times(seasons).items()):
+        if pd.Timestamp(ts) > now:      # never pay for a snapshot that doesn't exist yet
+            continue
         snap, rem = fetch(ts, key)
         r = parse(snap, s, w, games)
         rows += r
@@ -97,4 +105,4 @@ def main(seasons):
 
 
 if __name__ == "__main__":
-    main([int(x) for x in sys.argv[1:]] or [2025, 2026])
+    main([int(x) for x in sys.argv[1:]] or list(range(2020, 2027)))
