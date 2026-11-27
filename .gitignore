@@ -3,3 +3,4 @@ __pycache__/
 audit/
 *.zip
 data/odds_raw/
+data/props_raw/

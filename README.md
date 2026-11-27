@@ -71,3 +71,9 @@ Set the key in your shell, never in the repo: `export ODDS_API_KEY=...`
   multi-book consensus and logs each bet at the **best available line and book**.
 - `python3 src/odds_history.py 2025 2026`: Tuesday early-week spreads per week (paid plan only, 10 credits per week).
   These let us backtest betting early and measure CLV against the close.
+
+## Research log
+See **`reports/RESEARCH.md`** for every idea tested, the result, and the bugs found along the way.
+New tools: `src/qb.py` (starting-QB ratings), `src/unit_grades.py` + `src/run_units.py` (unit grades),
+`src/props_sim.py` (rushing-yards simulator; `calibrate` or `"J.Warren" PIT DEN -4.5`),
+`src/props_backtest.py` (simulator vs real historical prop lines), `src/kalshi_plays.py` (Kalshi board, fee-adjusted).
