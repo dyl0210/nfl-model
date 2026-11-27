@@ -47,3 +47,14 @@ the holdout, and nothing survives multiple-testing correction on DEV.
   measurable in the paper log (line taken vs. later close).
 - No opening/intraday odds (that needs a paid source such as The Odds API).
 - No injuries beyond a starting-QB-change flag, no weather beyond wind/dome.
+
+## Audit (reports/audit.md) — fixes applied
+An independent adversarial review found and we fixed:
+- **Critical:** relocated-team codes (OAK/SD/STL in games vs LV/LAC/LA in pbp) never joined, zeroing
+  ~11% of DEV games' EPA ratings. Now mapped, with an assertion that every played game joins.
+- **Major:** `wind` is recorded at game time (look-ahead) and often missing — removed from totals.
+Confirmed clean: no leakage of a game's own outcome into its features; all 236 holdout bets re-graded
+with 0 mismatches. Verdict after fixes is unchanged: no demonstrated edge on sides or totals.
+Open minor items: QB-change flag uses the actual starter (fine only if picks are made after
+inactives are announced); EW ratings start at 0 each franchise; holdout tables in summary.md show
+every model, so treat holdout comparisons beyond the chosen config as exploratory.

@@ -19,9 +19,16 @@ ELO_K, ELO_HFA, ELO_CARRY = 20.0, 48.0, 0.67
 def load():
     g = pd.read_csv(DATA / "games.csv")
     g = g[g.season >= 2006].copy()
+    # nflverse pbp uses current franchise codes for every season; games.csv uses historical ones
+    relocated = {"OAK": "LV", "SD": "LAC", "STL": "LA"}
+    g["home_team"] = g.home_team.replace(relocated)
+    g["away_team"] = g.away_team.replace(relocated)
     g["gameday"] = pd.to_datetime(g.gameday)
     g = g.sort_values(["gameday", "game_id"]).reset_index(drop=True)
     tg = pd.read_parquet(DATA / "team_games.parquet")
+    played = g[g.result.notna()]
+    joined = played.game_id.map(tg.groupby("game_id").size()).fillna(0)
+    assert (joined == 2).mean() > 0.999, f"pbp join broken: {(joined != 2).sum()} games unmatched"
     return g, tg
 
 

@@ -29,7 +29,7 @@ SIDE_FEATS = {
                 "diff_rush_epa"] + CTX,
 }
 TOT_FEATS = ["sum_epa", "sum_epa_n", "sum_sr", "sum_pass_epa", "sum_rush_epa",
-             "dome", "wind", "div"]
+             "dome", "div"]   # no wind: nflverse wind is game-time (look-ahead) and often missing
 
 
 def payout(odds):
