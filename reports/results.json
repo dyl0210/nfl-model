@@ -1,0 +1,65 @@
+{
+ "n_configs_tried": 40,
+ "side": {
+  "model": "pred_elo_resid",
+  "thr": 1.0,
+  "bets": 38,
+  "win_pct": 0.42105263157894735,
+  "roi": -0.19214525772022725,
+  "roi_lo": -0.49603319322570394,
+  "roi_hi": 0.14429186348512404,
+  "p_vs_breakeven": 0.9238005368647828
+ },
+ "total": {
+  "model": "pred_tot_resid",
+  "thr": 2.0,
+  "bets": 198,
+  "win_pct": 0.4873096446700508,
+  "roi": -0.06669491535600393,
+  "roi_lo": -0.1940630621969937,
+  "roi_hi": 0.07181458305619717,
+  "p_vs_breakeven": 0.8636110970112573
+ },
+ "side_by_season": {
+  "2022": {
+   "bets": 19.0,
+   "win_pct": 0.263,
+   "roi": -0.484,
+   "roi_lo": -0.893,
+   "roi_hi": -0.077,
+   "p_vs_breakeven": 0.995
+  },
+  "2023": {
+   "bets": 5.0,
+   "win_pct": 0.8,
+   "roi": 0.511,
+   "roi_lo": -0.252,
+   "roi_hi": 0.901,
+   "p_vs_breakeven": 0.219
+  },
+  "2024": {
+   "bets": 4.0,
+   "win_pct": 0.5,
+   "roi": -0.05,
+   "roi_lo": -1.0,
+   "roi_hi": 0.901,
+   "p_vs_breakeven": 0.722
+  },
+  "2025": {
+   "bets": 7.0,
+   "win_pct": 0.286,
+   "roi": -0.454,
+   "roi_lo": -1.0,
+   "roi_hi": 0.278,
+   "p_vs_breakeven": 0.952
+  },
+  "2026": {
+   "bets": 3.0,
+   "win_pct": 1.0,
+   "roi": 0.908,
+   "roi_lo": 0.901,
+   "roi_hi": 0.911,
+   "p_vs_breakeven": 0.144
+  }
+ }
+}

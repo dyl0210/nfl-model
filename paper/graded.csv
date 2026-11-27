@@ -1,0 +1,7 @@
+game_id,market,pick,side,line_taken,odds_taken,edge,model,logged_at,clv_pts,closing_line
+2026_12_ATL_MIN,total,over,over,41.5,-109.0,3.06,pred_tot_resid,2026-11-27T18:07:27+00:00,0.0,41.5
+2026_12_NE_LAC,total,over,over,35.5,-109.0,2.21,pred_tot_resid,2026-11-27T18:07:27+00:00,0.0,35.5
+2026_12_TEN_JAX,side,JAX,home,14.0,-112.0,1.09,pred_elo_resid,2026-11-27T18:07:27+00:00,0.0,14.0
+2026_13_KC_LA,total,over,over,44.5,-107.0,2.3,pred_tot_resid,2026-11-27T18:07:27+00:00,0.0,44.5
+2026_13_CAR_MIN,total,over,over,43.5,-104.0,2.71,pred_tot_resid,2026-11-27T18:07:27+00:00,0.0,43.5
+2026_13_GB_NO,total,over,over,46.5,-104.0,2.33,pred_tot_resid,2026-11-27T18:07:27+00:00,0.0,46.5
