@@ -50,6 +50,11 @@ def fit_predict(train, test, feats, target, kind, base_col):
     m = make_pipeline(StandardScaler(), Ridge(alpha=50.0 if kind == "resid" else 1.0))
     m.fit(train[feats], y)
     p = m.predict(test[feats])
+    if kind == "resid":
+        # Line misses are right-skewed for totals (mean +0.7, median 0): a least-squares fit
+        # chases the mean and leans to overs. Bets win on the MEDIAN side, so re-centre the
+        # intercept on the median residual of the training data.
+        p = p + (np.median(y - m.predict(train[feats])))
     return p + (test[base_col].values if kind == "resid" else 0)
 
 

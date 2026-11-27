@@ -3,63 +3,63 @@
  "side": {
   "model": "pred_elo_resid",
   "thr": 1.0,
-  "bets": 37,
-  "win_pct": 0.40540540540540543,
-  "roi": -0.22544648090185498,
-  "roi_lo": -0.5461125083842993,
-  "roi_hi": 0.13177506436895947,
-  "p_vs_breakeven": 0.9460904859030396
+  "bets": 79,
+  "win_pct": 0.36363636363636365,
+  "roi": -0.29643659188045346,
+  "roi_lo": -0.544989528294161,
+  "roi_hi": -0.07082514427276605,
+  "p_vs_breakeven": 0.9983523248029552
  },
  "total": {
   "model": "pred_tot_resid",
-  "thr": 2.0,
-  "bets": 83,
-  "win_pct": 0.5180722891566265,
-  "roi": -0.007133736342180577,
-  "roi_lo": -0.1741916230731873,
-  "roi_hi": 0.17266197162557437,
-  "p_vs_breakeven": 0.5854416432950647
+  "thr": 1.5,
+  "bets": 117,
+  "win_pct": 0.5,
+  "roi": -0.041802829242896744,
+  "roi_lo": -0.20425437846491903,
+  "roi_hi": 0.13430610863145376,
+  "p_vs_breakeven": 0.7280282176154969
  },
  "side_by_season": {
   "2022": {
-   "bets": 18.0,
-   "win_pct": 0.222,
-   "roi": -0.569,
-   "roi_lo": -1.0,
-   "roi_hi": -0.114,
-   "p_vs_breakeven": 0.998
+   "bets": 22.0,
+   "win_pct": 0.318,
+   "roi": -0.375,
+   "roi_lo": -0.796,
+   "roi_hi": 0.068,
+   "p_vs_breakeven": 0.985
   },
   "2023": {
-   "bets": 5.0,
-   "win_pct": 0.8,
-   "roi": 0.511,
-   "roi_lo": -0.252,
-   "roi_hi": 0.901,
-   "p_vs_breakeven": 0.219
+   "bets": 18.0,
+   "win_pct": 0.438,
+   "roi": -0.151,
+   "roi_lo": -0.636,
+   "roi_hi": 0.257,
+   "p_vs_breakeven": 0.827
   },
   "2024": {
-   "bets": 4.0,
-   "win_pct": 0.5,
-   "roi": -0.05,
+   "bets": 7.0,
+   "win_pct": 0.429,
+   "roi": -0.184,
    "roi_lo": -1.0,
-   "roi_hi": 0.901,
-   "p_vs_breakeven": 0.722
+   "roi_hi": 0.664,
+   "p_vs_breakeven": 0.811
   },
   "2025": {
-   "bets": 7.0,
-   "win_pct": 0.286,
-   "roi": -0.454,
-   "roi_lo": -1.0,
-   "roi_hi": 0.278,
-   "p_vs_breakeven": 0.952
+   "bets": 24.0,
+   "win_pct": 0.25,
+   "roi": -0.526,
+   "roi_lo": -0.899,
+   "roi_hi": -0.234,
+   "p_vs_breakeven": 0.998
   },
   "2026": {
-   "bets": 3.0,
-   "win_pct": 1.0,
-   "roi": 0.908,
-   "roi_lo": 0.901,
-   "roi_hi": 0.911,
-   "p_vs_breakeven": 0.144
+   "bets": 8.0,
+   "win_pct": 0.625,
+   "roi": 0.182,
+   "roi_lo": -0.694,
+   "roi_hi": 0.735,
+   "p_vs_breakeven": 0.416
   }
  }
 }
