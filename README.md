@@ -63,3 +63,11 @@ every model, so treat holdout comparisons beyond the chosen config as explorator
 - `src/injuries.py` + `src/run_injuries.py` → `reports/injuries.md`: pre-game injury report × prior snap share.
   This helps standalone models (holdout p≈0.03) but adds nothing on top of the closing line, so the market prices injuries.
 - `src/eda.py` → `reports/eda.md`: exploration, PCA, KMeans team styles, and 6 hypotheses with a Holm correction. None pass.
+
+## Odds API (The Odds API)
+Set the key in your shell, never in the repo: `export ODDS_API_KEY=...`
+- `python3 src/live_odds.py`: pulls current spreads and totals from every US book (2 credits) into `data/live_odds/`.
+  `paper.py pick` pulls automatically when the key is set (`--no-pull` reuses the last pull). It prices games off the
+  multi-book consensus and logs each bet at the **best available line and book**.
+- `python3 src/odds_history.py 2025 2026`: Tuesday early-week spreads per week (paid plan only, 10 credits per week).
+  These let us backtest betting early and measure CLV against the close.
