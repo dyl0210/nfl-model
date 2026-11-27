@@ -1,6 +1,6 @@
 """Live NFL spreads + totals from The Odds API (works on the free plan).
 
-Cost: 6 credits per pull (2 regions x 3 markets; us_ex = exchanges incl. Kalshi).
+Cost: 9 credits per pull (3 regions x 3 markets; us_ex = exchanges incl. Kalshi, eu incl. Pinnacle).
 Set BOOKS=kalshi to price and take bets only at Kalshi. Each pull is saved to
 data/live_odds/<timestamp>.csv, so over a season this builds our own record of
 early-week lines from many books.
@@ -31,7 +31,7 @@ URL = "https://api.the-odds-api.com/v4/sports/americanfootball_nfl/odds"
 
 
 def pull():
-    q = urllib.parse.urlencode(dict(apiKey=os.environ["ODDS_API_KEY"], regions="us,us_ex",
+    q = urllib.parse.urlencode(dict(apiKey=os.environ["ODDS_API_KEY"], regions="us,us_ex,eu",
                                     markets="h2h,spreads,totals", oddsFormat="american"))
     with urllib.request.urlopen(f"{URL}?{q}", timeout=60) as r:
         data = json.loads(r.read()); rem = r.headers.get("x-requests-remaining")

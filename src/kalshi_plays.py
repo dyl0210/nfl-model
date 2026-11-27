@@ -29,6 +29,28 @@ ROOT = Path(__file__).resolve().parents[1]
 LOG = ROOT / "paper/kalshi_trades.csv"
 
 
+SHARP = ["pinnacle", "betfair_ex_eu", "lowvig"]   # sharpest books available, in priority order
+
+
+def sharp_fair(snap, home, away):
+    """No-vig fair probabilities from the sharpest available book, keyed by
+    (market, side, point). Moneyline: point None."""
+    x = snap[(snap.home == home) & (snap.away == away)]
+    for book in SHARP:
+        b = x[x.book == book]
+        if b.empty:
+            continue
+        out = {}
+        for mkt, g in b.groupby("market"):
+            imp = g.price.map(lambda o: 100 / (o + 100) if o > 0 else -o / (-o + 100))
+            tot = imp.sum()
+            for (_, r), q in zip(g.iterrows(), imp):
+                pt = None if mkt == "h2h" else r.point
+                out[(mkt, r.side, pt)] = q / tot
+        return book, out
+    return None, {}
+
+
 def main():
     min_ev = float(sys.argv[sys.argv.index("--min-ev") + 1]) if "--min-ev" in sys.argv else 0.02
     if os.environ.get("ODDS_API_KEY") and "--no-pull" not in sys.argv:
@@ -55,30 +77,40 @@ def main():
     rows = []
     for r in u.itertuples():
         k = kal.loc[r.game_id]
+        sbook, fair = sharp_fair(snap, r.home, r.away)
         cands = []
         if pd.notna(k.get("best_home_line")):
             ph, pp, pa = probs.spread_probs(r.mu_margin, k.best_home_line)
-            cands.append((f"{r.home} {-k.best_home_line:+g}", "spread", ph, pp, k.best_home_price))
+            cands.append((f"{r.home} {-k.best_home_line:+g}", "spread", ph, pp, k.best_home_price,
+                          fair.get(("spreads", "home", -k.best_home_line))))
             ph, pp, pa = probs.spread_probs(r.mu_margin, k.best_away_line)
-            cands.append((f"{r.away} {k.best_away_line:+g}", "spread", pa, pp, k.best_away_price))
+            cands.append((f"{r.away} {k.best_away_line:+g}", "spread", pa, pp, k.best_away_price,
+                          fair.get(("spreads", "away", k.best_away_line))))
         if pd.notna(k.get("best_over_line")):
             po, pp, pu = probs.total_probs(r.mu_total, k.best_over_line)
-            cands.append((f"Over {k.best_over_line:g}", "total", po, pp, k.best_over_price))
+            cands.append((f"Over {k.best_over_line:g}", "total", po, pp, k.best_over_price,
+                          fair.get(("totals", "over", k.best_over_line))))
             po, pp, pu = probs.total_probs(r.mu_total, k.best_under_line)
-            cands.append((f"Under {k.best_under_line:g}", "total", pu, pp, k.best_under_price))
+            cands.append((f"Under {k.best_under_line:g}", "total", pu, pp, k.best_under_price,
+                          fair.get(("totals", "under", k.best_under_line))))
         if pd.notna(k.get("home_ml")):
             pw = probs.home_win_prob(r.mu_margin)
-            cands.append((f"{r.home} ML", "moneyline", pw, 0.0, k.home_ml))
-            cands.append((f"{r.away} ML", "moneyline", 1 - pw, 0.0, k.away_ml))
-        for name, mkt, p_win, p_push, odds in cands:
+            cands.append((f"{r.home} ML", "moneyline", pw, 0.0, k.home_ml, fair.get(("h2h", "home", None))))
+            cands.append((f"{r.away} ML", "moneyline", 1 - pw, 0.0, k.away_ml, fair.get(("h2h", "away", None))))
+        for name, mkt, p_win, p_push, odds, p_sharp in cands:
             if pd.isna(odds):
                 continue
             ev, price, fee = probs.kalshi_ev(p_win, p_push, odds)
+            # sharp fair prob excludes pushes (no-vig two-way); approximate push share from model
+            ev_sharp = (probs.kalshi_ev(p_sharp * (1 - p_push), p_push, odds)[0]
+                        if p_sharp is not None else float("nan"))
             rows.append(dict(game_id=r.game_id, kickoff=r.gameday, bet=name, market=mkt,
                              kalshi_odds=int(odds), price_cents=round(price * 100, 1),
                              fee_cents=round(fee * 100, 2), model_prob=round(p_win, 3),
                              breakeven=round(price + fee - p_push * price, 3),
                              ev_after_fee=round(ev, 4),
+                             sharp_book=sbook, sharp_prob=round(p_sharp, 3) if p_sharp else None,
+                             ev_vs_sharp=round(ev_sharp, 4),
                              model_margin=round(r.mu_margin, 2), model_total=round(r.mu_total, 2)))
     t = pd.DataFrame(rows).sort_values("ev_after_fee", ascending=False)
     t.to_csv(ROOT / "paper/kalshi_board.csv", index=False)
@@ -86,7 +118,19 @@ def main():
     # least reliable (it slightly overrates big underdogs in the holdout), so they never
     # qualify as plays — they show on the board only.
     t["longshot"] = (t.market == "moneyline") & (t.price_cents < 20)
-    plays = t[(t.ev_after_fee >= min_ev) & ~t.longshot].copy()
+    # A play needs the model AND the sharp market to agree it's +EV after the fee
+    # (when no sharp price exists for that exact number, the model alone decides).
+    sharp_ok = t.ev_vs_sharp.isna() | (t.ev_vs_sharp > 0)
+    model_plays = t[(t.ev_after_fee >= min_ev) & ~t.longshot & sharp_ok].assign(reason="model+market agree")
+    # Market-only plays: Kalshi better than the sharp book's no-vig price by >= 1% after fee.
+    # These don't rely on our model at all — Kalshi is simply mispriced vs. Pinnacle.
+    sharp_plays = t[t.ev_vs_sharp >= 0.01].assign(reason="kalshi vs sharp")
+    plays = pd.concat([model_plays, sharp_plays]).drop_duplicates(["game_id", "bet"])
+    arb = t[t.ev_vs_sharp >= 0.01]
+    if len(arb):
+        print("Kalshi priced better than the sharp market's fair line (after fee):")
+        print(arb[["bet", "kalshi_odds", "sharp_book", "sharp_prob", "breakeven", "ev_vs_sharp", "ev_after_fee"]].to_string(index=False))
+        print()
     print(t.head(25).to_string(index=False))
     print(f"\n{len(plays)} plays with EV >= {min_ev:.0%} after fees (of {len(t)} priced bets)")
     if len(plays):
