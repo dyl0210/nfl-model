@@ -38,7 +38,7 @@ import props_sim as ps  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 API = "https://api.elections.kalshi.com/trade-api/v2"
-SERIES = {"rush": "KXNFLRSHYDS", "pass": "KXNFLPASSYDS", "rec": "KXNFLRECYDS", "recs": "KXNFLREC"}
+SERIES = {"rush": "KXNFLRSHYDS", "pass": "KXNFLPASSYDS", "rec": "KXNFLRECYDS", "recs": "KXNFLREC", "comp": "KXNFLPASSCOMP"}
 rng = np.random.default_rng(5)
 
 
@@ -110,6 +110,11 @@ def main(kind, path):
         rushes = ps.rushes()
         qb_plays = pd.read_parquet(ROOT / "data/qb_rush_plays.parquet")
         sims = {r.player: sim_rush(r, rushes, qb_plays) for r in proj.itertuples()}
+    elif kind == "comp":   # completions: NegBin, mean = projection, var/mean 1.13 (fitted 2024-25)
+        sims = {}
+        for r in proj.itertuples():
+            p_ = 1 / 1.13
+            sims[r.player] = rng.negative_binomial(r.comp * p_ / (1 - p_), p_, 200000)
     elif kind == "recs":   # receptions: NegBin count, mean = projected receptions, var/mean 1.2
         sims = {}
         for r in proj.itertuples():
@@ -135,7 +140,7 @@ def main(kind, path):
                 continue
             fee = probs.kalshi_fee(ask)
             edge = pw - (ask + fee)
-            rows.append(dict(player=k, proj=float(proj.set_index("player").loc[k, "rec" if kind == "recs" else "yds"]), bet=f"{side} {thr}+",
+            rows.append(dict(player=k, proj=float(proj.set_index("player").loc[k, {"recs": "rec", "comp": "comp"}.get(kind, "yds")]), bet=f"{side} {thr}+",
                              ask_cents=round(ask * 100), model_prob=round(pw, 3),
                              edge=round(edge, 3), roi=round(edge / (ask + fee), 3),
                              open_interest=round(float(m.get("open_interest_fp") or 0))))
