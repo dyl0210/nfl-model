@@ -15,6 +15,9 @@ Distributions (mean = the projection; only the SHAPE comes from data):
   QB rushing: same, but drawing from that QB's own rushes INCLUDING scrambles and
               kneels (league QB pool if <60 plays) — QB rushing has lots of 0/negative games.
   Passing:    normal, sd = 29% of projection (typical QB game-to-game spread).
+  Receiving:  NegBin receptions (mean = projected receptions, var/mean 1.3) x bootstrap of
+              the player's last 100 catches (position pool if <25), rescaled to projected
+              yards per catch.
 The edge is only as good as the projection: we're testing the projection vs Kalshi.
 """
 import json
@@ -58,14 +61,14 @@ def kalshi_markets(series):
 
 
 def nn(s):
-    return re.sub(r"[^a-z]", "", s.lower().replace(" jr", "").replace(" iii", "").replace(" ii", ""))
+    return re.sub(r"[^a-z]", "", re.sub(r"\b(jr|sr|ii|iii|iv)\b\.?", "", s.lower()))
 
 
 def match(name, projected):
     for k in projected:
         if nn(k) == nn(name):
             return k
-    last = name.replace(" Jr.", "").split()[-1]
+    last = re.sub(r"\s+(Jr\.?|Sr\.?|II|III|IV)$", "", name).split()[-1]
     c = [k for k in projected if nn(k.split()[-1]) == nn(last) and k[0] == name[0]]
     return c[0] if len(c) == 1 else None
 
@@ -89,6 +92,17 @@ def sim_rush(row, rushes, qb_plays):
     return tot
 
 
+def sim_rec(row, catches):
+    ab = f"{row.player.split()[0][0]}.{row.player.replace(' Jr.', '').split()[-1]}"
+    pool = catches[catches.receiver_player_name == ab].sort_values("game_date").receiving_yards.values[-100:]
+    if len(pool) < 25:
+        pool = catches[catches.pos == row.pos].receiving_yards.values
+    per = row.yds / max(row.rec, 0.05)
+    scale = per / pool.mean() if pool.mean() > 0 else 1.0
+    _, tot = ps.simulate(max(row.rec, 0.05), pool, scale, 1.3, 100000)
+    return tot
+
+
 def main(kind, path):
     proj = pd.read_csv(path)
     markets = kalshi_markets(SERIES[kind])
@@ -96,6 +110,9 @@ def main(kind, path):
         rushes = ps.rushes()
         qb_plays = pd.read_parquet(ROOT / "data/qb_rush_plays.parquet")
         sims = {r.player: sim_rush(r, rushes, qb_plays) for r in proj.itertuples()}
+    elif kind == "rec":
+        catches = pd.read_parquet(ROOT / "data/catches.parquet")
+        sims = {r.player: sim_rec(r, catches) for r in proj.itertuples()}
     else:
         sims = {r.player: rng.normal(r.yds, 0.29 * r.yds, 200000) for r in proj.itertuples()}
     rows = []
