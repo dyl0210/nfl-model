@@ -38,7 +38,7 @@ import props_sim as ps  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 API = "https://api.elections.kalshi.com/trade-api/v2"
-SERIES = {"rush": "KXNFLRSHYDS", "pass": "KXNFLPASSYDS", "rec": "KXNFLRECYDS", "recs": "KXNFLREC", "comp": "KXNFLPASSCOMP"}
+SERIES = {"rush": "KXNFLRSHYDS", "pass": "KXNFLPASSYDS", "rec": "KXNFLRECYDS", "recs": "KXNFLREC", "comp": "KXNFLPASSCOMP", "td": "KXNFLTD"}
 rng = np.random.default_rng(5)
 
 
@@ -68,8 +68,12 @@ def match(name, projected):
     for k in projected:
         if nn(k) == nn(name):
             return k
-    last = re.sub(r"\s+(Jr\.?|Sr\.?|II|III|IV)$", "", name).split()[-1]
-    c = [k for k in projected if nn(k.split()[-1]) == nn(last) and k[0] == name[0]]
+    base = re.sub(r"\s+(Jr\.?|Sr\.?|II|III|IV)$", "", name)
+    last, first = nn(base.split()[-1]), nn(base.split()[0])
+    # same last name AND compatible first name (one is a prefix of the other, e.g. DJ/D.J.,
+    # Mike/Michael would NOT match: Travis vs Trevor Etienne must never be merged)
+    c = [k for k in projected if nn(k.split()[-1]) == last
+         and (nn(k.split()[0]).startswith(first) or first.startswith(nn(k.split()[0])))]
     return c[0] if len(c) == 1 else None
 
 
@@ -110,6 +114,8 @@ def main(kind, path):
         rushes = ps.rushes()
         qb_plays = pd.read_parquet(ROOT / "data/qb_rush_plays.parquet")
         sims = {r.player: sim_rush(r, rushes, qb_plays) for r in proj.itertuples()}
+    elif kind == "td":     # anytime TD: projection = expected TDs -> Poisson (matched Kalshi best, +0.5c bias)
+        sims = {r.player: rng.poisson(r.td, 200000) for r in proj.itertuples()}
     elif kind == "comp":   # completions: NegBin, mean = projection, var/mean 1.13 (fitted 2024-25)
         sims = {}
         for r in proj.itertuples():
@@ -140,7 +146,7 @@ def main(kind, path):
                 continue
             fee = probs.kalshi_fee(ask)
             edge = pw - (ask + fee)
-            rows.append(dict(player=k, proj=float(proj.set_index("player").loc[k, {"recs": "rec", "comp": "comp"}.get(kind, "yds")]), bet=f"{side} {thr}+",
+            rows.append(dict(player=k, proj=float(proj.set_index("player").loc[k, {"recs": "rec", "comp": "comp"}.get(kind, "td" if kind == "td" else "yds")]), bet=f"{side} {thr}+",
                              ask_cents=round(ask * 100), model_prob=round(pw, 3),
                              edge=round(edge, 3), roi=round(edge / (ask + fee), 3),
                              open_interest=round(float(m.get("open_interest_fp") or 0))))

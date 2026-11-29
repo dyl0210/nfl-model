@@ -1,310 +1,569 @@
-player,exp_td,bet,ask_cents,model_prob,edge
-Austin Trammell,0.01,YES anytime TD,7,0.01,-0.065
-Austin Trammell,0.01,NO anytime TD,95,0.99,0.037
-Mitch Tinsley,0.035,YES anytime TD,4,0.034,-0.008
-Woody Marks,0.395,YES anytime TD,30,0.326,0.012
-Woody Marks,0.395,NO anytime TD,71,0.674,-0.051
-Beaux Collins,0.091,YES anytime TD,9,0.087,-0.009
-Beaux Collins,0.091,NO anytime TD,93,0.913,-0.022
-Chris Blair,0.094,YES anytime TD,7,0.09,0.015
-Chris Blair,0.094,NO anytime TD,94,0.91,-0.034
-Ameer Abdullah,0.172,YES anytime TD,18,0.158,-0.032
-Ameer Abdullah,0.172,NO anytime TD,83,0.842,0.002
-LeQuint Allen,0.136,YES anytime TD,13,0.127,-0.011
-LeQuint Allen,0.136,NO anytime TD,88,0.873,-0.015
-DJ Uiagalelei,0.187,YES anytime TD,16,0.171,0.001
-DJ Uiagalelei,0.187,NO anytime TD,85,0.829,-0.03
-Marvin Harrison,0.176,YES anytime TD,22,0.161,-0.071
-Marvin Harrison,0.176,NO anytime TD,79,0.839,0.037
-Isaiah Williams,0.064,YES anytime TD,11,0.062,-0.055
-Isaiah Williams,0.064,NO anytime TD,90,0.938,0.032
-Xavier Restrepo,0.066,YES anytime TD,6,0.064,-0.0
-Xavier Restrepo,0.066,NO anytime TD,95,0.936,-0.017
-Kyle Williams,0.083,YES anytime TD,9,0.08,-0.016
-Kyle Williams,0.083,NO anytime TD,92,0.92,-0.005
-Rhamondre Stevenson,0.404,YES anytime TD,45,0.332,-0.135
-Rhamondre Stevenson,0.404,NO anytime TD,56,0.668,0.09
-Eli Raridon,0.172,YES anytime TD,15,0.158,-0.001
-Eli Raridon,0.172,NO anytime TD,86,0.842,-0.027
-Lan Larison,0.061,YES anytime TD,6,0.059,-0.005
-Lan Larison,0.061,NO anytime TD,95,0.941,-0.013
-Corey Kiner,0.152,YES anytime TD,19,0.141,-0.06
-Corey Kiner,0.152,NO anytime TD,82,0.859,0.029
-Mack Hollins,0.268,YES anytime TD,18,0.235,0.045
-Mack Hollins,0.268,NO anytime TD,83,0.765,-0.075
-Hunter Henry,0.21,YES anytime TD,19,0.189,-0.011
-Hunter Henry,0.21,NO anytime TD,82,0.811,-0.02
-DeMario Douglas,0.207,YES anytime TD,15,0.187,0.028
-DeMario Douglas,0.207,NO anytime TD,86,0.813,-0.055
-Tommy DeVito,0.171,YES anytime TD,15,0.157,-0.002
-Tommy DeVito,0.171,NO anytime TD,86,0.843,-0.026
-Efton Chism,0.159,YES anytime TD,12,0.147,0.02
-Efton Chism,0.159,NO anytime TD,89,0.853,-0.044
-Kimani Vidal,0.16,YES anytime TD,16,0.148,-0.022
-Kimani Vidal,0.16,NO anytime TD,85,0.852,-0.007
-Ladd McConkey,0.238,YES anytime TD,18,0.212,0.021
-Ladd McConkey,0.238,NO anytime TD,84,0.788,-0.061
-Charlie Kolar,0.089,YES anytime TD,10,0.085,-0.021
-Charlie Kolar,0.089,NO anytime TD,92,0.915,-0.01
-Quentin Johnston,0.133,YES anytime TD,10,0.125,0.018
-Quentin Johnston,0.133,NO anytime TD,91,0.875,-0.04
-Tre' Harris,0.175,YES anytime TD,14,0.161,0.012
-Tre' Harris,0.175,NO anytime TD,88,0.839,-0.048
-Omarion Hampton,0.333,YES anytime TD,39,0.283,-0.123
-Omarion Hampton,0.333,NO anytime TD,62,0.717,0.08
-Oronde Gadsden,0.119,YES anytime TD,8,0.112,0.027
-Oronde Gadsden,0.119,NO anytime TD,93,0.888,-0.047
-Darius Davis,0.027,YES anytime TD,4,0.027,-0.016
-Darius Davis,0.027,NO anytime TD,97,0.973,0.001
-Jeremy Ruckert,0.039,YES anytime TD,5,0.038,-0.015
-Jeremy Ruckert,0.039,NO anytime TD,96,0.962,-0.001
-Xavier Gipson,0.014,YES anytime TD,4,0.014,-0.029
-Xavier Gipson,0.014,NO anytime TD,97,0.986,0.014
-Theo Johnson,0.068,YES anytime TD,15,0.066,-0.093
-Theo Johnson,0.068,NO anytime TD,87,0.934,0.056
-Travis Etienne,0.348,YES anytime TD,10,0.294,0.188
-Travis Etienne,0.348,NO anytime TD,92,0.706,-0.219
-Mike Evans,0.315,YES anytime TD,11,0.27,0.153
-Mike Evans,0.315,NO anytime TD,90,0.73,-0.177
-Juwan Johnson,0.184,YES anytime TD,14,0.168,0.02
-Juwan Johnson,0.184,NO anytime TD,87,0.832,-0.046
-Quintin Morris,0.019,YES anytime TD,9,0.019,-0.077
-Quintin Morris,0.019,NO anytime TD,92,0.981,0.056
-Will Kacmarek,0.059,YES anytime TD,7,0.057,-0.017
-Will Kacmarek,0.059,NO anytime TD,94,0.943,-0.001
-Sam Darnold,0.061,YES anytime TD,6,0.059,-0.005
-Sam Darnold,0.061,NO anytime TD,95,0.941,-0.013
-Geno Smith,0.093,YES anytime TD,9,0.089,-0.007
-Geno Smith,0.093,NO anytime TD,92,0.911,-0.014
-Malik Washington,0.237,YES anytime TD,16,0.211,0.042
-Malik Washington,0.237,NO anytime TD,85,0.789,-0.07
-Marlin Klein,0.1,YES anytime TD,11,0.095,-0.022
-Marlin Klein,0.1,NO anytime TD,90,0.905,-0.001
-Drew Ogletree,0.065,YES anytime TD,6,0.063,-0.001
-Drew Ogletree,0.065,NO anytime TD,95,0.937,-0.016
-Oscar Delp,0.042,YES anytime TD,10,0.041,-0.065
-Oscar Delp,0.042,NO anytime TD,91,0.959,0.043
-Barion Brown,0.04,YES anytime TD,6,0.039,-0.025
-Barion Brown,0.04,NO anytime TD,97,0.961,-0.011
-Cam Ward,0.141,YES anytime TD,12,0.132,0.004
-Cam Ward,0.141,NO anytime TD,89,0.868,-0.028
-Carnell Tate,0.306,YES anytime TD,25,0.264,0.0
-Carnell Tate,0.306,NO anytime TD,76,0.736,-0.036
-Calvin Ridley,0.083,YES anytime TD,8,0.08,-0.006
-Calvin Ridley,0.083,NO anytime TD,93,0.92,-0.014
-Tony Pollard,0.483,YES anytime TD,41,0.383,-0.044
-Tony Pollard,0.483,NO anytime TD,60,0.617,0.0
-Gunnar Helm,0.148,YES anytime TD,16,0.138,-0.032
-Gunnar Helm,0.148,NO anytime TD,85,0.862,0.003
-Chimere Dike,0.218,YES anytime TD,15,0.196,0.037
-Chimere Dike,0.218,NO anytime TD,86,0.804,-0.064
-Daniel Bellinger,0.104,YES anytime TD,9,0.099,0.003
-Daniel Bellinger,0.104,NO anytime TD,92,0.901,-0.024
-Elic Ayomanor,0.162,YES anytime TD,16,0.15,-0.02
-Elic Ayomanor,0.162,NO anytime TD,85,0.85,-0.009
-Brian Thomas,0.271,YES anytime TD,29,0.237,-0.067
-Brian Thomas,0.271,NO anytime TD,72,0.763,0.028
-Brenton Strange,0.3,YES anytime TD,31,0.259,-0.066
-Brenton Strange,0.3,NO anytime TD,70,0.741,0.026
-Jakobi Meyers,0.506,YES anytime TD,43,0.397,-0.05
-Jakobi Meyers,0.506,NO anytime TD,58,0.603,0.006
-Trevor Lawrence,0.227,YES anytime TD,21,0.203,-0.019
-Trevor Lawrence,0.227,NO anytime TD,80,0.797,-0.014
-Travis Hunter,0.186,YES anytime TD,18,0.17,-0.021
-Travis Hunter,0.186,NO anytime TD,83,0.83,-0.01
-Nate Boerkircher,0.138,YES anytime TD,16,0.129,-0.041
-Nate Boerkircher,0.138,NO anytime TD,85,0.871,0.012
-Jameis Winston,0.109,YES anytime TD,15,0.103,-0.056
-Jameis Winston,0.109,NO anytime TD,86,0.897,0.028
-Cam Skattebo,0.661,YES anytime TD,56,0.484,-0.094
-Cam Skattebo,0.661,NO anytime TD,45,0.516,0.049
-Devin Singletary,0.093,YES anytime TD,13,0.089,-0.049
-Devin Singletary,0.093,NO anytime TD,88,0.911,0.024
-Malik Nabers,0.523,YES anytime TD,37,0.407,0.021
-Malik Nabers,0.523,NO anytime TD,64,0.593,-0.063
-Darnell Mooney,0.138,YES anytime TD,13,0.129,-0.009
-Darnell Mooney,0.138,NO anytime TD,88,0.871,-0.016
-J.J. McCarthy,0.144,YES anytime TD,14,0.134,-0.014
-J.J. McCarthy,0.144,NO anytime TD,87,0.866,-0.012
-Isaiah Likely,0.441,YES anytime TD,33,0.357,0.011
-Isaiah Likely,0.441,NO anytime TD,68,0.643,-0.052
-Theo Johnson,0.068,YES anytime TD,8,0.066,-0.019
-Theo Johnson,0.068,NO anytime TD,94,0.934,-0.01
-Malachi Fields,0.192,YES anytime TD,18,0.175,-0.016
-Malachi Fields,0.192,NO anytime TD,83,0.825,-0.015
-Tyler Warren,0.298,YES anytime TD,22,0.258,0.026
-Tyler Warren,0.298,NO anytime TD,79,0.742,-0.059
-Laquon Treadwell,0.165,YES anytime TD,14,0.152,0.004
-Laquon Treadwell,0.165,NO anytime TD,87,0.848,-0.03
-Jonathan Taylor,0.493,YES anytime TD,48,0.389,-0.108
-Jonathan Taylor,0.493,NO anytime TD,53,0.611,0.063
-Devaughn Vele,0.225,YES anytime TD,16,0.201,0.032
-Devaughn Vele,0.225,NO anytime TD,85,0.799,-0.06
-Jordyn Tyson,0.249,YES anytime TD,25,0.22,-0.043
-Jordyn Tyson,0.249,NO anytime TD,76,0.78,0.007
-Tyler Shough,0.232,YES anytime TD,18,0.207,0.017
-Tyler Shough,0.232,NO anytime TD,83,0.793,-0.047
-Chris Olave,0.446,YES anytime TD,30,0.36,0.045
-Chris Olave,0.446,NO anytime TD,71,0.64,-0.084
-Bryce Lance,0.044,YES anytime TD,6,0.043,-0.021
-Bryce Lance,0.044,NO anytime TD,95,0.957,0.004
-Alvin Kamara,0.131,YES anytime TD,17,0.123,-0.057
-Alvin Kamara,0.131,NO anytime TD,84,0.877,0.028
-Noah Fant,0.151,YES anytime TD,17,0.14,-0.04
-Noah Fant,0.151,NO anytime TD,84,0.86,0.01
-Travis Etienne,0.348,YES anytime TD,35,0.294,-0.072
-Travis Etienne,0.348,NO anytime TD,66,0.706,0.03
-CJ Donaldson,0.181,YES anytime TD,11,0.166,0.049
-CJ Donaldson,0.181,NO anytime TD,90,0.834,-0.072
-Colbie Young,0.037,YES anytime TD,10,0.036,-0.07
-Colbie Young,0.037,NO anytime TD,91,0.964,0.048
-Drew Sample,0.076,YES anytime TD,9,0.073,-0.023
-Drew Sample,0.076,NO anytime TD,92,0.927,0.002
-Samaje Perine,0.434,YES anytime TD,33,0.352,0.007
-Samaje Perine,0.434,NO anytime TD,68,0.648,-0.047
-Tee Higgins,0.475,YES anytime TD,45,0.378,-0.089
-Tee Higgins,0.475,NO anytime TD,56,0.622,0.045
-Mike Gesicki,0.244,YES anytime TD,33,0.217,-0.129
-Mike Gesicki,0.244,NO anytime TD,68,0.783,0.088
-Jack Endries,0.138,YES anytime TD,12,0.129,0.002
-Jack Endries,0.138,NO anytime TD,89,0.871,-0.026
-Anthony Richardson,0.242,YES anytime TD,26,0.215,-0.059
-Anthony Richardson,0.242,NO anytime TD,75,0.785,0.022
-Ja'Marr Chase,0.557,YES anytime TD,55,0.427,-0.14
-Ja'Marr Chase,0.557,NO anytime TD,46,0.573,0.096
-Anthony Gould,0.177,YES anytime TD,12,0.162,0.035
-Anthony Gould,0.177,NO anytime TD,89,0.838,-0.059
-DJ Giddens,0.036,YES anytime TD,7,0.035,-0.039
-DJ Giddens,0.036,NO anytime TD,94,0.965,0.021
-Joe Burrow,0.277,YES anytime TD,19,0.242,0.041
-Joe Burrow,0.277,NO anytime TD,82,0.758,-0.072
-Ashton Dulin,0.157,YES anytime TD,11,0.145,0.028
-Ashton Dulin,0.157,NO anytime TD,90,0.855,-0.052
-Dalon Burks,0.151,YES anytime TD,11,0.14,0.023
-Dalon Burks,0.151,NO anytime TD,90,0.86,-0.046
-Chase Brown,0.653,YES anytime TD,49,0.48,-0.028
-Chase Brown,0.653,NO anytime TD,52,0.52,-0.017
-Chris Bell,0.098,YES anytime TD,12,0.093,-0.034
-Chris Bell,0.098,NO anytime TD,89,0.907,0.01
-Drake London,0.388,YES anytime TD,29,0.322,0.017
-Drake London,0.388,NO anytime TD,72,0.678,-0.056
-Ja'Kobi Lane,0.186,YES anytime TD,16,0.17,0.0
-Ja'Kobi Lane,0.186,NO anytime TD,85,0.83,-0.029
-Justice Hill,0.162,YES anytime TD,20,0.15,-0.062
-Justice Hill,0.162,NO anytime TD,81,0.85,0.03
-Derrick Henry,0.617,YES anytime TD,54,0.46,-0.097
-Derrick Henry,0.617,NO anytime TD,47,0.54,0.052
-Zay Flowers,0.437,YES anytime TD,32,0.354,0.019
-Zay Flowers,0.437,NO anytime TD,69,0.646,-0.059
-Josh Cuevas,0.096,YES anytime TD,9,0.092,-0.004
-Josh Cuevas,0.096,NO anytime TD,92,0.908,-0.017
-Jacoby Brissett,0.115,YES anytime TD,11,0.109,-0.008
-Jacoby Brissett,0.115,NO anytime TD,90,0.891,-0.015
-Rashod Bateman,0.229,YES anytime TD,16,0.205,0.035
-Rashod Bateman,0.229,NO anytime TD,85,0.795,-0.064
-Mark Andrews,0.256,YES anytime TD,19,0.226,0.025
-Mark Andrews,0.256,NO anytime TD,82,0.774,-0.056
-C.J. Stroud,0.15,YES anytime TD,14,0.139,-0.009
-C.J. Stroud,0.15,NO anytime TD,87,0.861,-0.017
-Dalton Schultz,0.243,YES anytime TD,23,0.216,-0.027
-Dalton Schultz,0.243,NO anytime TD,78,0.784,-0.008
-Foster Moreau,0.123,YES anytime TD,9,0.116,0.02
-Foster Moreau,0.123,NO anytime TD,92,0.884,-0.041
-David Montgomery,0.484,YES anytime TD,47,0.384,-0.104
-David Montgomery,0.484,NO anytime TD,54,0.616,0.059
-Xavier Hutchinson,0.293,YES anytime TD,27,0.254,-0.03
-Xavier Hutchinson,0.293,NO anytime TD,74,0.746,-0.007
-Tank Dell,0.342,YES anytime TD,27,0.29,0.006
-Tank Dell,0.342,NO anytime TD,74,0.71,-0.043
-Nico Collins,0.516,YES anytime TD,42,0.403,-0.034
-Nico Collins,0.516,NO anytime TD,59,0.597,-0.01
-Olamide Zaccheaus,0.132,YES anytime TD,11,0.124,0.007
-Olamide Zaccheaus,0.132,NO anytime TD,90,0.876,-0.03
-Charlie Woerner,0.059,YES anytime TD,6,0.057,-0.007
-Charlie Woerner,0.059,NO anytime TD,95,0.943,-0.011
-Bijan Robinson,0.554,YES anytime TD,52,0.425,-0.112
-Bijan Robinson,0.554,NO anytime TD,49,0.575,0.067
-Kyle Pitts,0.242,YES anytime TD,19,0.215,0.014
-Kyle Pitts,0.242,NO anytime TD,82,0.785,-0.045
-Khalil Herbert,0.088,YES anytime TD,8,0.084,-0.001
-Khalil Herbert,0.088,NO anytime TD,93,0.916,-0.019
-Michael Penix,0.085,YES anytime TD,9,0.081,-0.014
-Michael Penix,0.085,NO anytime TD,92,0.919,-0.007
-Ben Yurosek,0.027,YES anytime TD,6,0.027,-0.037
-Ben Yurosek,0.027,NO anytime TD,95,0.973,0.02
-Myles Price,0.07,YES anytime TD,13,0.068,-0.07
-Myles Price,0.07,NO anytime TD,88,0.932,0.045
-Jordan Mason,0.377,YES anytime TD,31,0.314,-0.011
-Jordan Mason,0.377,NO anytime TD,70,0.686,-0.029
-Aaron Jones,0.34,YES anytime TD,36,0.288,-0.088
-Aaron Jones,0.34,NO anytime TD,65,0.712,0.046
-Jauan Jennings,0.169,YES anytime TD,20,0.155,-0.056
-Jauan Jennings,0.169,NO anytime TD,81,0.845,0.024
-Justin Jefferson,0.56,YES anytime TD,49,0.429,-0.079
-Justin Jefferson,0.56,NO anytime TD,52,0.571,0.034
-T.J. Hockenson,0.406,YES anytime TD,34,0.334,-0.022
-T.J. Hockenson,0.406,NO anytime TD,67,0.666,-0.019
-Tai Felton,0.176,YES anytime TD,19,0.161,-0.039
-Tai Felton,0.176,NO anytime TD,82,0.839,0.008
-Gavin Bartholomew,0.139,YES anytime TD,7,0.13,0.055
-Gavin Bartholomew,0.139,NO anytime TD,94,0.87,-0.074
-Garrett Wilson,0.39,YES anytime TD,36,0.323,-0.053
-Garrett Wilson,0.39,NO anytime TD,65,0.677,0.011
-Mason Taylor,0.204,YES anytime TD,18,0.185,-0.006
-Mason Taylor,0.204,NO anytime TD,84,0.815,-0.034
-Kenyon Sadiq,0.175,YES anytime TD,18,0.161,-0.03
-Kenyon Sadiq,0.175,NO anytime TD,83,0.839,-0.0
-Tim Patrick,0.039,YES anytime TD,5,0.038,-0.015
-Tim Patrick,0.039,NO anytime TD,96,0.962,-0.001
-Adonai Mitchell,0.28,YES anytime TD,27,0.244,-0.04
-Adonai Mitchell,0.28,NO anytime TD,74,0.756,0.002
-Breece Hall,0.625,YES anytime TD,44,0.465,0.007
-Breece Hall,0.625,NO anytime TD,57,0.535,-0.052
-Braelon Allen,0.44,YES anytime TD,32,0.356,0.021
-Braelon Allen,0.44,NO anytime TD,69,0.644,-0.061
-Jaylen Wright,0.187,YES anytime TD,10,0.171,0.064
-Jaylen Wright,0.187,NO anytime TD,91,0.829,-0.086
-Malik Washington,0.237,YES anytime TD,19,0.211,0.01
-Malik Washington,0.237,NO anytime TD,83,0.789,-0.051
-Kyle McCord,0.149,YES anytime TD,10,0.138,0.032
-Kyle McCord,0.149,NO anytime TD,91,0.862,-0.054
-Ollie Gordon,0.392,YES anytime TD,44,0.324,-0.133
-Ollie Gordon,0.392,NO anytime TD,57,0.676,0.089
-Greg Dulcich,0.189,YES anytime TD,17,0.172,-0.008
-Greg Dulcich,0.189,NO anytime TD,84,0.828,-0.022
-Caleb Douglas,0.26,YES anytime TD,25,0.229,-0.034
-Caleb Douglas,0.26,NO anytime TD,76,0.771,-0.002
-Kevin Coleman,0.073,YES anytime TD,5,0.07,0.017
-Kevin Coleman,0.073,NO anytime TD,96,0.93,-0.033
-Kaytron Allen,0.034,YES anytime TD,4,0.033,-0.009
-Kaytron Allen,0.034,NO anytime TD,97,0.967,-0.006
-Kirk Cousins,0.09,YES anytime TD,7,0.086,0.011
-Kirk Cousins,0.09,NO anytime TD,94,0.914,-0.03
-Mike Evans,0.315,YES anytime TD,28,0.27,-0.024
-Mike Evans,0.315,NO anytime TD,73,0.73,-0.014
-Kyle Juszczyk,0.074,YES anytime TD,6,0.071,0.007
-Kyle Juszczyk,0.074,NO anytime TD,95,0.929,-0.025
-Kaytron Allen,0.034,YES anytime TD,18,0.033,-0.157
-Kaytron Allen,0.034,NO anytime TD,83,0.967,0.127
-George Kittle,0.269,YES anytime TD,29,0.236,-0.069
-George Kittle,0.269,NO anytime TD,72,0.764,0.03
-Deebo Samuel,0.229,YES anytime TD,19,0.205,0.004
-Deebo Samuel,0.229,NO anytime TD,82,0.795,-0.035
-Christian McCaffrey,0.593,YES anytime TD,57,0.447,-0.14
-Christian McCaffrey,0.593,NO anytime TD,44,0.553,0.095
-Zach Charbonnet,0.631,YES anytime TD,44,0.468,0.011
-Zach Charbonnet,0.631,NO anytime TD,57,0.532,-0.055
-Tory Horton,0.057,YES anytime TD,9,0.055,-0.04
-Tory Horton,0.057,NO anytime TD,92,0.945,0.019
-Rashid Shaheed,0.197,YES anytime TD,16,0.179,0.009
-Rashid Shaheed,0.197,NO anytime TD,86,0.821,-0.047
-Jaxon Smith-Njigba,0.544,YES anytime TD,44,0.42,-0.038
-Jaxon Smith-Njigba,0.544,NO anytime TD,57,0.58,-0.007
-Jadarian Price,0.221,YES anytime TD,24,0.198,-0.055
-Jadarian Price,0.221,NO anytime TD,77,0.802,0.019
-Eric Saubert,0.049,YES anytime TD,5,0.048,-0.006
-Eric Saubert,0.049,NO anytime TD,96,0.952,-0.011
-Cooper Kupp,0.137,YES anytime TD,17,0.128,-0.052
-Cooper Kupp,0.137,NO anytime TD,84,0.872,0.022
-AJ Barner,0.204,YES anytime TD,24,0.185,-0.068
-AJ Barner,0.204,NO anytime TD,77,0.815,0.033
+player,proj,bet,ask_cents,model_prob,edge,roi,open_interest
+Connor Heyward,0.029,YES 1+,6,0.028,-0.036,-0.556,0
+Connor Heyward,0.029,NO 1+,97,0.972,-0.001,-0.001,0
+Ian Thomas,0.004,YES 1+,6,0.004,-0.06,-0.933,1
+Ian Thomas,0.004,NO 1+,95,0.996,0.042,0.044,1
+Raheim Sanders,0.041,YES 1+,6,0.04,-0.024,-0.376,0
+Raheim Sanders,0.041,NO 1+,96,0.96,-0.003,-0.003,0
+Austin Trammell,0.01,YES 1+,7,0.01,-0.065,-0.865,234
+Austin Trammell,0.01,NO 1+,95,0.99,0.037,0.038,234
+Mitch Tinsley,0.035,YES 1+,4,0.034,-0.009,-0.21,1577
+Tetairoa McMillan,0.379,YES 2+,7,0.057,-0.018,-0.238,0
+Tetairoa McMillan,0.379,NO 2+,96,0.943,-0.02,-0.02,0
+Tetairoa McMillan,0.379,YES 1+,33,0.316,-0.03,-0.086,174
+Tetairoa McMillan,0.379,NO 1+,68,0.684,-0.011,-0.016,174
+Isaiah Bond,0.068,YES 1+,7,0.065,-0.01,-0.135,0
+Isaiah Bond,0.068,NO 1+,95,0.935,-0.018,-0.019,0
+Demarcus Robinson,0.065,YES 1+,6,0.062,-0.002,-0.027,16233
+Demarcus Robinson,0.065,NO 1+,95,0.938,-0.016,-0.016,16233
+Luke McCaffrey,0.031,YES 1+,5,0.03,-0.023,-0.43,14
+Luke McCaffrey,0.031,NO 1+,96,0.97,0.007,0.007,14
+Treylon Burks,0.202,YES 2+,3,0.018,-0.014,-0.434,0
+Treylon Burks,0.202,YES 1+,21,0.183,-0.038,-0.173,485
+Treylon Burks,0.202,NO 1+,80,0.817,0.005,0.007,485
+Derrick Henry,0.617,YES 3+,4,0.025,-0.018,-0.417,297
+Derrick Henry,0.617,NO 3+,97,0.975,0.003,0.003,297
+Woody Marks,0.395,YES 2+,6,0.06,-0.004,-0.058,25049
+Woody Marks,0.395,NO 2+,95,0.94,-0.014,-0.014,25049
+Woody Marks,0.395,YES 1+,30,0.328,0.014,0.043,7287
+Woody Marks,0.395,NO 1+,71,0.672,-0.053,-0.073,7287
+Malachi Corley,0.063,YES 1+,7,0.062,-0.013,-0.171,0
+Malachi Corley,0.063,NO 1+,95,0.938,-0.015,-0.016,0
+Beaux Collins,0.091,YES 1+,9,0.087,-0.009,-0.095,1431
+Beaux Collins,0.091,NO 1+,93,0.913,-0.021,-0.023,1431
+Chris Blair,0.094,YES 1+,7,0.089,0.014,0.192,6157
+Chris Blair,0.094,NO 1+,94,0.911,-0.033,-0.035,6157
+Ameer Abdullah,0.172,YES 1+,18,0.157,-0.033,-0.176,1298
+Ameer Abdullah,0.172,NO 1+,83,0.843,0.003,0.004,1298
+LeQuint Allen,0.136,YES 1+,13,0.127,-0.011,-0.077,7555
+LeQuint Allen,0.136,NO 1+,88,0.873,-0.015,-0.017,7555
+Harold Fannin,0.304,YES 2+,6,0.038,-0.026,-0.401,65
+Harold Fannin,0.304,NO 2+,95,0.962,0.008,0.009,65
+Jacob Cowing,0.014,YES 1+,4,0.014,-0.029,-0.674,10287
+Jacob Cowing,0.014,NO 1+,97,0.986,0.014,0.014,10287
+DJ Uiagalelei,0.187,YES 1+,16,0.17,0.0,0.0,3493
+DJ Uiagalelei,0.187,NO 1+,85,0.83,-0.029,-0.033,3493
+Marvin Harrison,0.176,YES 2+,3,0.014,-0.018,-0.559,202
+Marvin Harrison,0.176,YES 1+,22,0.16,-0.072,-0.309,1132
+Marvin Harrison,0.176,NO 1+,79,0.84,0.038,0.047,1132
+Stefon Diggs,0.382,YES 2+,8,0.056,-0.029,-0.338,682
+Stefon Diggs,0.382,NO 2+,93,0.944,0.009,0.01,682
+Stefon Diggs,0.382,YES 1+,36,0.318,-0.058,-0.155,1729
+Stefon Diggs,0.382,NO 1+,65,0.682,0.016,0.024,1729
+Isaiah Williams,0.064,YES 1+,11,0.062,-0.055,-0.47,2531
+Isaiah Williams,0.064,NO 1+,90,0.938,0.032,0.035,2531
+Xavier Restrepo,0.066,YES 1+,6,0.064,-0.0,-0.005,360
+Xavier Restrepo,0.066,NO 1+,95,0.936,-0.017,-0.018,360
+Kyle Williams,0.083,YES 1+,9,0.079,-0.017,-0.178,25930
+Kyle Williams,0.083,NO 1+,92,0.921,-0.004,-0.004,25930
+Rhamondre Stevenson,0.404,YES 2+,11,0.062,-0.055,-0.467,727
+Rhamondre Stevenson,0.404,NO 2+,91,0.938,0.022,0.024,727
+Rhamondre Stevenson,0.404,YES 1+,45,0.332,-0.136,-0.29,126744
+Rhamondre Stevenson,0.404,NO 1+,56,0.668,0.091,0.158,126744
+Eli Raridon,0.172,YES 1+,15,0.158,-0.001,-0.004,1045
+Eli Raridon,0.172,NO 1+,86,0.842,-0.027,-0.031,1045
+Lan Larison,0.061,YES 1+,6,0.058,-0.006,-0.089,204
+Lan Larison,0.061,NO 1+,95,0.942,-0.012,-0.012,204
+Corey Kiner,0.152,YES 2+,3,0.01,-0.022,-0.678,0
+Corey Kiner,0.152,YES 1+,19,0.141,-0.06,-0.298,350
+Corey Kiner,0.152,NO 1+,82,0.859,0.029,0.035,350
+Mack Hollins,0.268,YES 1+,18,0.235,0.045,0.236,10626
+Mack Hollins,0.268,NO 1+,83,0.765,-0.075,-0.09,10626
+Hunter Henry,0.21,YES 2+,3,0.019,-0.013,-0.399,0
+Hunter Henry,0.21,YES 1+,19,0.19,-0.011,-0.056,687
+Hunter Henry,0.21,NO 1+,82,0.81,-0.02,-0.024,687
+DeMario Douglas,0.207,YES 1+,15,0.187,0.028,0.174,955
+DeMario Douglas,0.207,NO 1+,86,0.813,-0.055,-0.063,955
+Tommy DeVito,0.171,YES 1+,15,0.157,-0.002,-0.015,1452
+Tommy DeVito,0.171,NO 1+,86,0.843,-0.025,-0.029,1452
+Efton Chism,0.159,YES 1+,12,0.148,0.021,0.163,3454
+Efton Chism,0.159,NO 1+,89,0.852,-0.045,-0.05,3454
+Kimani Vidal,0.16,YES 1+,16,0.149,-0.02,-0.119,63
+Kimani Vidal,0.16,NO 1+,85,0.851,-0.008,-0.01,63
+Ladd McConkey,0.238,YES 1+,18,0.213,0.022,0.116,1504
+Ladd McConkey,0.238,NO 1+,84,0.787,-0.062,-0.073,1504
+Charlie Kolar,0.089,YES 1+,10,0.085,-0.021,-0.202,0
+Charlie Kolar,0.089,NO 1+,92,0.915,-0.01,-0.011,0
+Quentin Johnston,0.133,YES 1+,10,0.124,0.017,0.164,17
+Quentin Johnston,0.133,NO 1+,91,0.876,-0.04,-0.043,17
+Tre' Harris,0.175,YES 1+,14,0.161,0.013,0.085,0
+Tre' Harris,0.175,NO 1+,88,0.839,-0.049,-0.055,0
+Omarion Hampton,0.333,YES 2+,8,0.044,-0.041,-0.479,441
+Omarion Hampton,0.333,NO 2+,93,0.956,0.021,0.023,441
+Omarion Hampton,0.333,YES 1+,39,0.283,-0.124,-0.304,104787
+Omarion Hampton,0.333,NO 1+,62,0.717,0.08,0.126,104787
+Oronde Gadsden,0.119,YES 1+,8,0.111,0.025,0.297,12648
+Oronde Gadsden,0.119,NO 1+,93,0.889,-0.045,-0.048,12648
+Derius Davis,0.027,YES 1+,4,0.026,-0.017,-0.398,2501
+Derius Davis,0.027,NO 1+,97,0.974,0.002,0.002,2501
+Cam Skattebo,0.661,YES 3+,4,0.03,-0.013,-0.305,1742
+Cam Skattebo,0.661,NO 3+,97,0.97,-0.002,-0.002,1742
+Jonathan Taylor,0.493,YES 3+,3,0.014,-0.018,-0.55,1532
+Ja'Marr Chase,0.557,YES 3+,3,0.019,-0.013,-0.413,1287
+David Montgomery,0.484,YES 3+,3,0.013,-0.019,-0.583,50
+Chase Brown,0.653,YES 3+,3,0.029,-0.003,-0.098,8336
+Jeremy Ruckert,0.039,YES 1+,5,0.038,-0.015,-0.287,150
+Jeremy Ruckert,0.039,NO 1+,96,0.962,-0.001,-0.001,150
+Xavier Gipson,0.014,YES 1+,4,0.014,-0.028,-0.664,9372
+Xavier Gipson,0.014,NO 1+,97,0.986,0.014,0.014,9372
+Harrison Wallace,0.148,YES 1+,14,0.137,-0.011,-0.076,1666
+Harrison Wallace,0.148,NO 1+,87,0.863,-0.015,-0.017,1666
+Trey McBride,0.421,YES 2+,6,0.067,0.003,0.046,2087
+Trey McBride,0.421,NO 2+,96,0.933,-0.03,-0.031,2087
+Trey McBride,0.421,YES 1+,31,0.344,0.019,0.059,4435
+Trey McBride,0.421,NO 1+,70,0.656,-0.059,-0.082,4435
+Hunter Long,0.062,YES 1+,6,0.06,-0.004,-0.055,0
+Hunter Long,0.062,NO 1+,96,0.94,-0.023,-0.024,0
+Tez Johnson,0.099,YES 1+,15,0.094,-0.065,-0.406,1
+Tez Johnson,0.099,NO 1+,87,0.906,0.028,0.031,1
+Ted Hurst,0.213,YES 2+,3,0.019,-0.013,-0.395,0
+Ted Hurst,0.213,YES 1+,20,0.192,-0.019,-0.09,51
+Ted Hurst,0.213,NO 1+,81,0.808,-0.013,-0.016,51
+Payne Durham,0.007,YES 1+,5,0.007,-0.047,-0.877,0
+Payne Durham,0.007,NO 1+,96,0.993,0.031,0.032,0
+Kenny Gainwell,0.248,YES 2+,3,0.026,-0.006,-0.188,0
+Kenny Gainwell,0.248,YES 1+,24,0.22,-0.033,-0.131,12
+Kenny Gainwell,0.248,NO 1+,77,0.78,-0.002,-0.003,12
+Emeka Egbuka,0.317,YES 2+,6,0.042,-0.022,-0.35,0
+Emeka Egbuka,0.317,NO 2+,96,0.958,-0.004,-0.004,0
+Emeka Egbuka,0.317,YES 1+,34,0.272,-0.083,-0.235,313
+Emeka Egbuka,0.317,NO 1+,67,0.728,0.042,0.062,313
+Cade Otton,0.223,YES 2+,3,0.022,-0.01,-0.316,0
+Cade Otton,0.223,YES 1+,21,0.2,-0.021,-0.096,222
+Cade Otton,0.223,NO 1+,80,0.8,-0.012,-0.014,222
+Chris Godwin,0.203,YES 2+,3,0.018,-0.014,-0.431,1404
+Chris Godwin,0.203,YES 1+,18,0.185,-0.006,-0.03,1
+Chris Godwin,0.203,NO 1+,83,0.815,-0.025,-0.029,1
+Baker Mayfield,0.216,YES 1+,16,0.196,0.027,0.157,1768
+Baker Mayfield,0.216,NO 1+,85,0.804,-0.055,-0.064,1768
+Bucky Irving,0.749,YES 3+,3,0.041,0.009,0.266,249
+Bucky Irving,0.749,YES 2+,17,0.173,-0.007,-0.038,996
+Bucky Irving,0.749,NO 2+,84,0.827,-0.023,-0.027,996
+Bucky Irving,0.749,YES 1+,55,0.526,-0.041,-0.072,4693
+Bucky Irving,0.749,NO 1+,46,0.474,-0.004,-0.008,4693
+Tommy Tremble,0.186,YES 1+,18,0.17,-0.021,-0.108,67
+Tommy Tremble,0.186,NO 1+,83,0.83,-0.01,-0.012,67
+Trevor Etienne,0.092,YES 1+,10,0.088,-0.018,-0.17,0
+Trevor Etienne,0.092,NO 1+,92,0.912,-0.014,-0.015,0
+Mitchell Evans,0.128,YES 1+,11,0.121,0.004,0.036,251
+Mitchell Evans,0.128,NO 1+,90,0.879,-0.027,-0.03,251
+John Metchie,0.087,YES 1+,11,0.084,-0.033,-0.282,0
+John Metchie,0.087,NO 1+,91,0.916,0.0,0.0,0
+Jalen Coker,0.305,YES 2+,4,0.038,-0.005,-0.11,0
+Jalen Coker,0.305,YES 1+,26,0.263,-0.011,-0.04,58
+Jalen Coker,0.305,NO 1+,76,0.737,-0.035,-0.046,58
+Darren Waller,0.209,YES 2+,3,0.018,-0.014,-0.425,0
+Darren Waller,0.209,YES 1+,19,0.188,-0.012,-0.062,349
+Darren Waller,0.209,NO 1+,82,0.812,-0.019,-0.023,349
+Chuba Hubbard,0.642,YES 3+,3,0.028,-0.004,-0.139,0
+Chuba Hubbard,0.642,YES 2+,12,0.135,0.008,0.063,809
+Chuba Hubbard,0.642,NO 2+,89,0.865,-0.032,-0.036,809
+Chuba Hubbard,0.642,YES 1+,48,0.474,-0.024,-0.048,1427
+Chuba Hubbard,0.642,NO 1+,53,0.526,-0.021,-0.039,1427
+Bryce Young,0.071,YES 1+,12,0.068,-0.06,-0.467,0
+Bryce Young,0.071,NO 1+,90,0.932,0.026,0.029,0
+Brycen Tremayne,0.035,YES 1+,6,0.034,-0.03,-0.468,0
+Brycen Tremayne,0.035,NO 1+,97,0.966,-0.006,-0.006,0
+Josh Johnson,0.133,YES 1+,14,0.124,-0.025,-0.168,0
+Josh Johnson,0.133,NO 1+,87,0.876,-0.002,-0.002,0
+Elijah Higgins,0.077,YES 1+,10,0.074,-0.032,-0.301,895
+Elijah Higgins,0.077,NO 1+,91,0.926,0.01,0.011,895
+Simi Fehoko,0.196,YES 1+,14,0.177,0.029,0.193,3368
+Simi Fehoko,0.196,NO 1+,87,0.823,-0.055,-0.063,3368
+Quintin Morris,0.019,YES 1+,9,0.019,-0.077,-0.803,12585
+Quintin Morris,0.019,NO 1+,92,0.981,0.056,0.06,12585
+Will Kacmarek,0.059,YES 1+,7,0.057,-0.017,-0.234,6296
+Will Kacmarek,0.059,NO 1+,94,0.943,-0.001,-0.001,6296
+Antonio Williams,0.317,YES 2+,4,0.041,-0.002,-0.042,4240
+Antonio Williams,0.317,NO 2+,97,0.959,-0.013,-0.013,4240
+Antonio Williams,0.317,YES 1+,26,0.272,-0.002,-0.006,1253
+Antonio Williams,0.317,NO 1+,75,0.728,-0.035,-0.046,1253
+Rachaad White,0.186,YES 1+,19,0.17,-0.031,-0.156,126
+Rachaad White,0.186,NO 1+,82,0.83,0.0,0.0,126
+Ben Sinnott,0.038,YES 1+,6,0.038,-0.026,-0.409,576
+Ben Sinnott,0.038,NO 1+,95,0.962,0.009,0.009,576
+Chig Okonkwo,0.24,YES 2+,4,0.024,-0.018,-0.432,824
+Chig Okonkwo,0.24,NO 2+,97,0.976,0.004,0.004,824
+Ashton Jeanty,0.356,YES 2+,6,0.051,-0.013,-0.21,2657
+Ashton Jeanty,0.356,NO 2+,95,0.949,-0.004,-0.004,2657
+Chig Okonkwo,0.24,YES 1+,28,0.212,-0.082,-0.278,2916
+Chig Okonkwo,0.24,NO 1+,73,0.788,0.044,0.059,2916
+Van Jefferson,0.06,YES 1+,8,0.058,-0.027,-0.32,4739
+Van Jefferson,0.06,NO 1+,93,0.942,0.007,0.008,4739
+Austin Ekeler,0.227,YES 2+,3,0.022,-0.01,-0.307,0
+Quinshon Judkins,0.506,YES 3+,3,0.015,-0.017,-0.536,218
+Austin Ekeler,0.227,YES 1+,21,0.202,-0.02,-0.09,2565
+Austin Ekeler,0.227,NO 1+,80,0.798,-0.013,-0.016,2565
+Quinshon Judkins,0.506,YES 2+,11,0.091,-0.025,-0.218,3013
+Quinshon Judkins,0.506,NO 2+,90,0.909,0.002,0.002,3013
+Jayden Daniels,0.376,YES 2+,4,0.054,0.012,0.275,6280
+Jayden Daniels,0.376,NO 2+,97,0.946,-0.027,-0.027,6280
+Jerry Jeudy,0.191,YES 2+,3,0.016,-0.016,-0.491,609
+Jayden Daniels,0.376,YES 1+,27,0.313,0.029,0.102,6302
+Jayden Daniels,0.376,NO 1+,74,0.687,-0.066,-0.088,6302
+Jacory Croskey-Merritt,0.347,YES 2+,8,0.048,-0.037,-0.439,1444
+Jacory Croskey-Merritt,0.347,NO 2+,93,0.952,0.018,0.019,1444
+KC Concepcion,0.448,YES 2+,6,0.075,0.011,0.174,33
+KC Concepcion,0.448,NO 2+,95,0.925,-0.029,-0.03,33
+Sam Darnold,0.061,YES 1+,6,0.06,-0.004,-0.069,3549
+Sam Darnold,0.061,NO 1+,95,0.94,-0.013,-0.014,3549
+Jacory Croskey-Merritt,0.347,YES 1+,42,0.293,-0.144,-0.33,4602
+Jacory Croskey-Merritt,0.347,NO 1+,59,0.707,0.1,0.165,4602
+John Bates,0.029,YES 1+,6,0.029,-0.035,-0.549,0
+John Bates,0.029,NO 1+,95,0.971,0.018,0.019,0
+Geno Smith,0.093,YES 1+,9,0.089,-0.007,-0.075,112
+Geno Smith,0.093,NO 1+,92,0.911,-0.014,-0.015,112
+Mike Washington,0.182,YES 1+,16,0.166,-0.004,-0.022,267
+Mike Washington,0.182,NO 1+,85,0.834,-0.025,-0.029,267
+Tre Tucker,0.175,YES 1+,18,0.16,-0.03,-0.159,315
+Tre Tucker,0.175,NO 1+,83,0.84,0.0,0.0,315
+Jalen Nailor,0.126,YES 1+,11,0.118,0.001,0.007,238
+Jalen Nailor,0.126,NO 1+,90,0.882,-0.024,-0.027,238
+Fernando Mendoza,0.136,YES 1+,14,0.127,-0.022,-0.145,17615
+Fernando Mendoza,0.136,NO 1+,87,0.873,-0.005,-0.006,17615
+Michael Mayer,0.124,YES 1+,17,0.117,-0.062,-0.347,36707
+Michael Mayer,0.124,NO 1+,84,0.883,0.033,0.039,36707
+Ashton Jeanty,0.356,YES 1+,33,0.299,-0.047,-0.136,2035
+Ashton Jeanty,0.356,NO 1+,68,0.701,0.006,0.009,2035
+Jack Bech,0.112,YES 1+,17,0.106,-0.074,-0.413,27023
+Jack Bech,0.112,NO 1+,84,0.894,0.045,0.053,27023
+Marlin Klein,0.1,YES 1+,11,0.095,-0.022,-0.187,29579
+Marlin Klein,0.1,NO 1+,90,0.905,-0.001,-0.002,29579
+Blake Whiteheart,0.052,YES 1+,7,0.051,-0.024,-0.32,1191
+Blake Whiteheart,0.052,NO 1+,94,0.949,0.005,0.006,1191
+Dylan Sampson,0.199,YES 1+,18,0.181,-0.009,-0.049,10863
+Dylan Sampson,0.199,NO 1+,83,0.819,-0.021,-0.025,10863
+Quinshon Judkins,0.506,YES 1+,45,0.398,-0.07,-0.149,3533
+Quinshon Judkins,0.506,NO 1+,56,0.602,0.025,0.043,3533
+Jerry Jeudy,0.191,YES 1+,19,0.174,-0.026,-0.131,31653
+Jerry Jeudy,0.191,NO 1+,82,0.826,-0.005,-0.006,31653
+Harold Fannin,0.304,YES 1+,35,0.262,-0.104,-0.285,2435
+Harold Fannin,0.304,NO 1+,66,0.738,0.063,0.093,2435
+KC Concepcion,0.448,YES 1+,33,0.36,0.014,0.041,643
+KC Concepcion,0.448,NO 1+,68,0.64,-0.055,-0.079,643
+Drew Ogletree,0.065,YES 1+,6,0.063,-0.001,-0.016,86
+Drew Ogletree,0.065,NO 1+,95,0.937,-0.016,-0.017,86
+Oscar Delp,0.042,YES 1+,10,0.042,-0.065,-0.61,118135
+Oscar Delp,0.042,NO 1+,91,0.958,0.043,0.047,118135
+Barion Brown,0.04,YES 1+,6,0.039,-0.025,-0.393,0
+Barion Brown,0.04,NO 1+,97,0.961,-0.011,-0.011,0
+Cam Ward,0.141,YES 1+,12,0.133,0.005,0.041,1592
+Cam Ward,0.141,NO 1+,89,0.867,-0.03,-0.033,1592
+Carnell Tate,0.306,YES 2+,4,0.038,-0.005,-0.107,141
+Carnell Tate,0.306,YES 1+,25,0.265,0.002,0.006,9024
+Carnell Tate,0.306,NO 1+,76,0.735,-0.038,-0.049,9024
+Calvin Ridley,0.083,YES 1+,8,0.079,-0.006,-0.074,26
+Calvin Ridley,0.083,NO 1+,93,0.921,-0.013,-0.014,26
+Tony Pollard,0.483,YES 2+,10,0.085,-0.022,-0.203,2892
+Tony Pollard,0.483,NO 2+,91,0.915,-0.001,-0.001,2892
+Tony Pollard,0.483,YES 1+,41,0.383,-0.044,-0.104,4004
+Tony Pollard,0.483,NO 1+,60,0.617,0.0,0.001,4004
+Gunnar Helm,0.148,YES 1+,16,0.136,-0.033,-0.195,1487
+Gunnar Helm,0.148,NO 1+,85,0.864,0.005,0.005,1487
+Chimere Dike,0.218,YES 1+,15,0.195,0.036,0.226,37155
+Chimere Dike,0.218,NO 1+,86,0.805,-0.064,-0.073,37155
+Daniel Bellinger,0.104,YES 1+,9,0.099,0.003,0.032,651
+Daniel Bellinger,0.104,NO 1+,92,0.901,-0.024,-0.026,651
+Elic Ayomanor,0.162,YES 1+,16,0.151,-0.019,-0.11,1052
+Elic Ayomanor,0.162,NO 1+,85,0.849,-0.01,-0.011,1052
+Brian Thomas,0.271,YES 2+,5,0.031,-0.022,-0.415,3436
+Brian Thomas,0.271,NO 2+,96,0.969,0.006,0.006,3436
+Brian Thomas,0.271,YES 1+,29,0.238,-0.067,-0.219,37010
+Brian Thomas,0.271,NO 1+,72,0.762,0.028,0.038,37010
+Brenton Strange,0.3,YES 2+,5,0.036,-0.017,-0.318,2494
+Brenton Strange,0.3,NO 2+,96,0.964,0.001,0.001,2494
+Brenton Strange,0.3,YES 1+,31,0.257,-0.068,-0.209,3849
+Brenton Strange,0.3,NO 1+,70,0.743,0.028,0.039,3849
+Jakobi Meyers,0.506,YES 2+,10,0.093,-0.014,-0.13,2953
+Jakobi Meyers,0.506,NO 2+,91,0.907,-0.008,-0.009,2953
+Jakobi Meyers,0.506,YES 1+,43,0.398,-0.049,-0.109,6303
+Jakobi Meyers,0.506,NO 1+,58,0.602,0.005,0.008,6303
+Trevor Lawrence,0.227,YES 2+,3,0.022,-0.01,-0.311,6960
+Trevor Lawrence,0.227,YES 1+,21,0.202,-0.019,-0.087,12409
+Trevor Lawrence,0.227,NO 1+,80,0.798,-0.014,-0.017,12409
+Travis Hunter,0.186,YES 2+,3,0.016,-0.017,-0.516,599
+Travis Hunter,0.186,YES 1+,18,0.169,-0.021,-0.112,7636
+Travis Hunter,0.186,NO 1+,83,0.831,-0.009,-0.011,7636
+Nate Boerkircher,0.138,YES 1+,16,0.13,-0.04,-0.236,9839
+Nate Boerkircher,0.138,NO 1+,85,0.87,0.011,0.013,9839
+Jameis Winston,0.109,YES 1+,15,0.103,-0.056,-0.351,51593
+Jameis Winston,0.109,NO 1+,86,0.897,0.028,0.033,51593
+Cam Skattebo,0.661,YES 2+,16,0.142,-0.028,-0.163,8203
+Cam Skattebo,0.661,NO 2+,85,0.858,-0.001,-0.001,8203
+Cam Skattebo,0.661,YES 1+,56,0.483,-0.094,-0.163,10742
+Cam Skattebo,0.661,NO 1+,45,0.517,0.049,0.106,10742
+Devin Singletary,0.093,YES 1+,13,0.088,-0.05,-0.365,107
+Devin Singletary,0.093,NO 1+,88,0.912,0.025,0.028,107
+Malik Nabers,0.523,YES 2+,7,0.098,0.023,0.311,4707
+Malik Nabers,0.523,NO 2+,94,0.902,-0.042,-0.044,4707
+Malik Nabers,0.523,YES 1+,37,0.407,0.021,0.054,2977
+Malik Nabers,0.523,NO 1+,64,0.593,-0.063,-0.097,2977
+Darnell Mooney,0.138,YES 1+,13,0.128,-0.01,-0.069,760
+Darnell Mooney,0.138,NO 1+,88,0.872,-0.016,-0.018,760
+J.J. McCarthy,0.144,YES 1+,14,0.134,-0.015,-0.1,13132
+J.J. McCarthy,0.144,NO 1+,87,0.866,-0.012,-0.013,13132
+Isaiah Likely,0.441,YES 2+,6,0.072,0.008,0.129,12328
+Isaiah Likely,0.441,NO 2+,95,0.928,-0.026,-0.027,12328
+Isaiah Likely,0.441,YES 1+,33,0.355,0.01,0.029,16412
+Isaiah Likely,0.441,NO 1+,68,0.645,-0.051,-0.073,16412
+Theo Johnson,0.068,YES 1+,8,0.066,-0.019,-0.226,980
+Theo Johnson,0.068,NO 1+,94,0.934,-0.01,-0.011,980
+Malachi Fields,0.192,YES 1+,18,0.174,-0.016,-0.084,740
+Malachi Fields,0.192,NO 1+,83,0.826,-0.014,-0.017,740
+Tyler Warren,0.298,YES 2+,3,0.037,0.005,0.142,0
+Tyler Warren,0.298,YES 1+,22,0.256,0.024,0.102,2538
+Tyler Warren,0.298,NO 1+,79,0.744,-0.057,-0.072,2538
+Laquon Treadwell,0.165,YES 1+,14,0.152,0.004,0.027,1078
+Laquon Treadwell,0.165,NO 1+,87,0.848,-0.03,-0.035,1078
+Jonathan Taylor,0.493,YES 2+,13,0.089,-0.049,-0.354,521
+Jonathan Taylor,0.493,NO 2+,88,0.911,0.023,0.026,521
+Jonathan Taylor,0.493,YES 1+,48,0.388,-0.109,-0.219,6156
+Jonathan Taylor,0.493,NO 1+,53,0.612,0.064,0.117,6156
+Anthony Richardson,0.242,YES 2+,4,0.024,-0.018,-0.432,15018
+Anthony Richardson,0.242,NO 2+,97,0.976,0.004,0.004,15018
+Devaughn Vele,0.225,YES 1+,16,0.199,0.03,0.176,8171
+Devaughn Vele,0.225,NO 1+,85,0.801,-0.058,-0.068,8171
+Jordyn Tyson,0.249,YES 2+,3,0.026,-0.006,-0.186,21
+Jordyn Tyson,0.249,YES 1+,25,0.219,-0.044,-0.166,1130
+Jordyn Tyson,0.249,NO 1+,76,0.781,0.008,0.01,1130
+Tyler Shough,0.232,YES 1+,18,0.207,0.016,0.086,5838
+Tyler Shough,0.232,NO 1+,83,0.793,-0.047,-0.056,5838
+Chris Olave,0.446,YES 2+,5,0.074,0.021,0.392,341
+Chris Olave,0.446,NO 2+,97,0.926,-0.046,-0.048,341
+Chris Olave,0.446,YES 1+,30,0.358,0.043,0.138,1372
+Chris Olave,0.446,NO 1+,71,0.642,-0.083,-0.114,1372
+Bryce Lance,0.044,YES 1+,6,0.044,-0.02,-0.315,19105
+Bryce Lance,0.044,NO 1+,95,0.956,0.003,0.003,19105
+Alvin Kamara,0.131,YES 1+,17,0.122,-0.058,-0.321,16259
+Alvin Kamara,0.131,NO 1+,84,0.878,0.028,0.033,16259
+Noah Fant,0.151,YES 1+,17,0.141,-0.039,-0.218,10837
+Noah Fant,0.151,NO 1+,84,0.859,0.01,0.011,10837
+Travis Etienne,0.348,YES 2+,7,0.049,-0.025,-0.34,405
+Travis Etienne,0.348,NO 2+,95,0.951,-0.003,-0.003,405
+Travis Etienne,0.348,YES 1+,35,0.295,-0.071,-0.194,6221
+Travis Etienne,0.348,NO 1+,66,0.705,0.029,0.043,6221
+CJ Donaldson,0.181,YES 1+,11,0.165,0.049,0.415,0
+CJ Donaldson,0.181,NO 1+,90,0.835,-0.072,-0.079,0
+Colbie Young,0.037,YES 1+,10,0.036,-0.07,-0.66,2080
+Colbie Young,0.037,NO 1+,91,0.964,0.048,0.052,2080
+Drew Sample,0.076,YES 1+,9,0.073,-0.022,-0.234,5309
+Drew Sample,0.076,NO 1+,92,0.927,0.001,0.002,5309
+Samaje Perine,0.434,YES 2+,7,0.072,-0.003,-0.039,2442
+Samaje Perine,0.434,NO 2+,94,0.928,-0.016,-0.017,2442
+Samaje Perine,0.434,YES 1+,33,0.352,0.006,0.018,3693
+Samaje Perine,0.434,NO 1+,68,0.648,-0.047,-0.067,3693
+Tee Higgins,0.475,YES 2+,10,0.083,-0.024,-0.222,640
+Tee Higgins,0.475,NO 2+,91,0.917,0.001,0.002,640
+Tee Higgins,0.475,YES 1+,45,0.379,-0.088,-0.189,4797
+Tee Higgins,0.475,NO 1+,56,0.621,0.044,0.076,4797
+Mike Gesicki,0.244,YES 2+,6,0.025,-0.039,-0.602,3506
+Mike Gesicki,0.244,NO 2+,96,0.975,0.012,0.012,3506
+Mike Gesicki,0.244,YES 1+,33,0.218,-0.127,-0.368,7098
+Mike Gesicki,0.244,NO 1+,68,0.782,0.086,0.124,7098
+Jack Endries,0.138,YES 1+,12,0.13,0.002,0.018,2451
+Jack Endries,0.138,NO 1+,89,0.87,-0.027,-0.03,2451
+Ja'Marr Chase,0.557,YES 2+,17,0.107,-0.073,-0.405,109361
+Ja'Marr Chase,0.557,NO 2+,84,0.893,0.043,0.051,109361
+Anthony Richardson,0.242,YES 1+,26,0.214,-0.06,-0.219,192680
+Anthony Richardson,0.242,NO 1+,75,0.786,0.023,0.03,192680
+Ja'Marr Chase,0.557,YES 1+,55,0.427,-0.14,-0.247,74910
+Ja'Marr Chase,0.557,NO 1+,46,0.573,0.095,0.2,74910
+Anthony Gould,0.177,YES 1+,12,0.162,0.035,0.275,3550
+Anthony Gould,0.177,NO 1+,89,0.838,-0.059,-0.066,3550
+DJ Giddens,0.036,YES 1+,7,0.035,-0.04,-0.535,1297
+DJ Giddens,0.036,NO 1+,94,0.965,0.021,0.023,1297
+Joe Burrow,0.277,YES 1+,19,0.242,0.041,0.206,12336
+Joe Burrow,0.277,NO 1+,82,0.758,-0.072,-0.087,12336
+Ashton Dulin,0.157,YES 1+,11,0.144,0.027,0.228,1989
+Ashton Dulin,0.157,NO 1+,90,0.856,-0.05,-0.055,1989
+Chase Brown,0.653,YES 2+,13,0.14,0.002,0.012,5324
+Chase Brown,0.653,NO 2+,88,0.86,-0.027,-0.03,5324
+Deion Burks,0.151,YES 1+,11,0.14,0.023,0.197,1339
+Deion Burks,0.151,NO 1+,90,0.86,-0.046,-0.051,1339
+Chase Brown,0.653,YES 1+,49,0.48,-0.027,-0.054,69823
+Chase Brown,0.653,NO 1+,52,0.52,-0.018,-0.033,69823
+Chris Bell,0.098,YES 1+,12,0.093,-0.034,-0.271,189
+Chris Bell,0.098,NO 1+,89,0.907,0.01,0.011,189
+Bijan Robinson,0.554,YES 3+,3,0.018,-0.014,-0.427,418
+Drake London,0.388,YES 2+,5,0.059,0.006,0.11,2026
+Drake London,0.388,NO 2+,96,0.941,-0.022,-0.023,2026
+Drake London,0.388,YES 1+,29,0.322,0.017,0.057,3735
+Drake London,0.388,NO 1+,72,0.678,-0.056,-0.076,3735
+Justin Jefferson,0.56,YES 3+,3,0.019,-0.013,-0.403,7112
+Ja'Kobi Lane,0.186,YES 1+,16,0.169,-0.0,-0.001,2377
+Ja'Kobi Lane,0.186,NO 1+,85,0.831,-0.028,-0.033,2377
+Justice Hill,0.162,YES 2+,3,0.012,-0.02,-0.637,5052
+Justice Hill,0.162,YES 1+,20,0.149,-0.062,-0.295,10352
+Justice Hill,0.162,NO 1+,81,0.851,0.03,0.037,10352
+Derrick Henry,0.617,YES 2+,18,0.128,-0.063,-0.329,5772
+Derrick Henry,0.617,NO 2+,83,0.872,0.032,0.038,5772
+Derrick Henry,0.617,YES 1+,54,0.459,-0.099,-0.177,12797
+Derrick Henry,0.617,NO 1+,47,0.541,0.054,0.111,12797
+Zay Flowers,0.437,YES 2+,5,0.071,0.018,0.331,764
+Zay Flowers,0.437,NO 2+,96,0.929,-0.034,-0.035,764
+Zay Flowers,0.437,YES 1+,32,0.353,0.017,0.051,23294
+Zay Flowers,0.437,NO 1+,69,0.647,-0.058,-0.082,23294
+Josh Cuevas,0.096,YES 1+,9,0.091,-0.004,-0.046,4311
+Josh Cuevas,0.096,NO 1+,92,0.909,-0.017,-0.018,4311
+Jacoby Brissett,0.115,YES 1+,11,0.108,-0.009,-0.076,1130
+Jacoby Brissett,0.115,NO 1+,90,0.892,-0.014,-0.016,1130
+Rashod Bateman,0.229,YES 1+,16,0.206,0.036,0.213,105479
+Rashod Bateman,0.229,NO 1+,85,0.794,-0.065,-0.075,105479
+Mark Andrews,0.256,YES 1+,19,0.225,0.024,0.12,7243
+Mark Andrews,0.256,NO 1+,82,0.775,-0.055,-0.067,7243
+C.J. Stroud,0.15,YES 1+,14,0.138,-0.01,-0.07,32668
+C.J. Stroud,0.15,NO 1+,87,0.862,-0.016,-0.018,32668
+Dalton Schultz,0.243,YES 2+,3,0.025,-0.007,-0.221,0
+Dalton Schultz,0.243,YES 1+,23,0.216,-0.026,-0.108,2307
+Dalton Schultz,0.243,NO 1+,78,0.784,-0.008,-0.011,2307
+Foster Moreau,0.123,YES 1+,9,0.115,0.02,0.205,12961
+Foster Moreau,0.123,NO 1+,92,0.885,-0.041,-0.044,12961
+David Montgomery,0.484,YES 2+,12,0.086,-0.041,-0.324,12243
+David Montgomery,0.484,NO 2+,89,0.914,0.017,0.019,12243
+David Montgomery,0.484,YES 1+,47,0.385,-0.103,-0.211,162506
+David Montgomery,0.484,NO 1+,54,0.615,0.058,0.104,162506
+Xavier Hutchinson,0.293,YES 2+,4,0.035,-0.008,-0.178,0
+Xavier Hutchinson,0.293,YES 1+,27,0.256,-0.028,-0.098,1063
+Xavier Hutchinson,0.293,NO 1+,74,0.744,-0.009,-0.012,1063
+Tank Dell,0.342,YES 2+,3,0.047,0.015,0.454,98
+Tank Dell,0.342,YES 1+,27,0.289,0.005,0.018,2848
+Tank Dell,0.342,NO 1+,74,0.711,-0.042,-0.056,2848
+Nico Collins,0.516,YES 2+,10,0.094,-0.012,-0.117,8052
+Nico Collins,0.516,NO 2+,91,0.906,-0.01,-0.011,8052
+Nico Collins,0.516,YES 1+,42,0.404,-0.033,-0.075,11908
+Nico Collins,0.516,NO 1+,59,0.596,-0.011,-0.019,11908
+Olamide Zaccheaus,0.132,YES 1+,11,0.125,0.008,0.071,28448
+Olamide Zaccheaus,0.132,NO 1+,90,0.875,-0.031,-0.035,28448
+Charlie Woerner,0.059,YES 1+,6,0.058,-0.006,-0.1,0
+Charlie Woerner,0.059,NO 1+,95,0.942,-0.011,-0.012,0
+Bijan Robinson,0.554,YES 2+,16,0.107,-0.063,-0.372,9058
+Bijan Robinson,0.554,NO 2+,85,0.893,0.034,0.04,9058
+Bijan Robinson,0.554,YES 1+,52,0.426,-0.111,-0.207,7693
+Bijan Robinson,0.554,NO 1+,49,0.574,0.066,0.13,7693
+Kyle Pitts,0.242,YES 2+,3,0.025,-0.007,-0.213,0
+Kyle Pitts,0.242,YES 1+,19,0.216,0.015,0.077,3644
+Kyle Pitts,0.242,NO 1+,82,0.784,-0.047,-0.056,3644
+Khalil Herbert,0.088,YES 1+,8,0.084,-0.001,-0.015,0
+Khalil Herbert,0.088,NO 1+,93,0.916,-0.019,-0.02,0
+Jordan Mason,0.377,YES 2+,5,0.055,0.001,0.023,57
+Jordan Mason,0.377,NO 2+,96,0.945,-0.017,-0.018,57
+Aaron Jones,0.34,YES 2+,7,0.046,-0.029,-0.384,4729
+Aaron Jones,0.34,NO 2+,95,0.954,0.001,0.001,4729
+Jauan Jennings,0.169,YES 2+,3,0.013,-0.019,-0.6,11104
+Justin Jefferson,0.56,YES 2+,12,0.109,-0.019,-0.148,22017
+Justin Jefferson,0.56,NO 2+,89,0.891,-0.005,-0.006,22017
+T.J. Hockenson,0.406,YES 2+,7,0.063,-0.011,-0.153,8739
+T.J. Hockenson,0.406,NO 2+,94,0.937,-0.007,-0.008,8739
+Tai Felton,0.176,YES 2+,3,0.014,-0.018,-0.557,16
+Michael Penix,0.085,YES 1+,9,0.081,-0.014,-0.151,12760
+Michael Penix,0.085,NO 1+,92,0.919,-0.007,-0.007,12760
+Ben Yurosek,0.027,YES 1+,6,0.026,-0.038,-0.587,1177
+Ben Yurosek,0.027,NO 1+,95,0.974,0.02,0.021,1177
+Myles Price,0.07,YES 1+,13,0.068,-0.07,-0.507,1841
+Myles Price,0.07,NO 1+,88,0.932,0.045,0.05,1841
+Jordan Mason,0.377,YES 1+,31,0.314,-0.011,-0.034,198912
+Jordan Mason,0.377,NO 1+,70,0.686,-0.029,-0.04,198912
+Aaron Jones,0.34,YES 1+,36,0.286,-0.091,-0.241,5715
+Aaron Jones,0.34,NO 1+,65,0.714,0.048,0.073,5715
+Jauan Jennings,0.169,YES 1+,20,0.155,-0.056,-0.265,27107
+Jauan Jennings,0.169,NO 1+,81,0.845,0.024,0.029,27107
+Justin Jefferson,0.56,YES 1+,49,0.429,-0.079,-0.155,33339
+Justin Jefferson,0.56,NO 1+,52,0.571,0.034,0.062,33339
+T.J. Hockenson,0.406,YES 1+,34,0.333,-0.023,-0.065,2957
+T.J. Hockenson,0.406,NO 1+,67,0.667,-0.018,-0.027,2957
+Tai Felton,0.176,YES 1+,19,0.162,-0.039,-0.194,7517
+Tai Felton,0.176,NO 1+,82,0.838,0.008,0.009,7517
+Gavin Bartholomew,0.139,YES 1+,7,0.131,0.056,0.754,5457
+Gavin Bartholomew,0.139,NO 1+,94,0.869,-0.075,-0.079,5457
+Garrett Wilson,0.39,YES 2+,6,0.059,-0.005,-0.072,316
+Garrett Wilson,0.39,NO 2+,95,0.941,-0.013,-0.013,316
+Garrett Wilson,0.39,YES 1+,36,0.323,-0.053,-0.142,3430
+Garrett Wilson,0.39,NO 1+,65,0.677,0.011,0.017,3430
+Mason Taylor,0.204,YES 1+,18,0.184,-0.006,-0.034,3606
+Mason Taylor,0.204,NO 1+,84,0.816,-0.033,-0.039,3606
+Kenyon Sadiq,0.175,YES 1+,18,0.162,-0.029,-0.152,1441
+Kenyon Sadiq,0.175,NO 1+,83,0.838,-0.001,-0.002,1441
+Tim Patrick,0.039,YES 1+,5,0.039,-0.015,-0.278,14015
+Tim Patrick,0.039,NO 1+,96,0.961,-0.001,-0.001,14015
+Adonai Mitchell,0.28,YES 2+,4,0.033,-0.01,-0.227,1643
+Adonai Mitchell,0.28,NO 2+,97,0.967,-0.005,-0.005,1643
+Adonai Mitchell,0.28,YES 1+,27,0.244,-0.04,-0.141,1470
+Adonai Mitchell,0.28,NO 1+,74,0.756,0.003,0.003,1470
+Breece Hall,0.625,YES 2+,10,0.13,0.023,0.22,2242
+Breece Hall,0.625,NO 2+,91,0.87,-0.046,-0.05,2242
+Breece Hall,0.625,YES 1+,44,0.465,0.007,0.016,3705
+Breece Hall,0.625,NO 1+,57,0.535,-0.052,-0.088,3705
+Braelon Allen,0.44,YES 2+,6,0.072,0.008,0.128,430
+Braelon Allen,0.44,NO 2+,96,0.928,-0.035,-0.036,430
+Braelon Allen,0.44,YES 1+,32,0.355,0.02,0.058,1598
+Braelon Allen,0.44,NO 1+,69,0.645,-0.06,-0.085,1598
+Jaylen Wright,0.187,YES 1+,10,0.171,0.064,0.604,899
+Jaylen Wright,0.187,NO 1+,91,0.829,-0.087,-0.094,899
+Malik Washington,0.237,YES 1+,19,0.212,0.012,0.058,140
+Malik Washington,0.237,NO 1+,83,0.788,-0.052,-0.062,140
+Kyle McCord,0.149,YES 1+,10,0.137,0.031,0.288,10617
+Kyle McCord,0.149,NO 1+,91,0.863,-0.053,-0.058,10617
+Ollie Gordon,0.392,YES 2+,11,0.058,-0.059,-0.501,268
+Ollie Gordon,0.392,NO 2+,90,0.942,0.035,0.039,268
+Ollie Gordon,0.392,YES 1+,44,0.324,-0.133,-0.291,32537
+Ollie Gordon,0.392,NO 1+,57,0.676,0.089,0.151,32537
+Greg Dulcich,0.189,YES 1+,17,0.171,-0.009,-0.048,0
+Greg Dulcich,0.189,NO 1+,84,0.829,-0.021,-0.024,0
+Caleb Douglas,0.26,YES 2+,4,0.029,-0.014,-0.321,907
+Caleb Douglas,0.26,NO 2+,97,0.971,-0.001,-0.001,907
+Caleb Douglas,0.26,YES 1+,25,0.229,-0.035,-0.131,9741
+Caleb Douglas,0.26,NO 1+,76,0.771,-0.001,-0.002,9741
+Kevin Coleman,0.073,YES 1+,5,0.069,0.016,0.292,161
+Kevin Coleman,0.073,NO 1+,96,0.931,-0.032,-0.033,161
+Kaytron Allen,0.034,YES 1+,4,0.033,-0.009,-0.22,1291
+Kaytron Allen,0.034,NO 1+,97,0.967,-0.005,-0.006,1291
+Kirk Cousins,0.09,YES 1+,7,0.086,0.011,0.151,14177
+Kirk Cousins,0.09,NO 1+,94,0.914,-0.03,-0.032,14177
+Mike Evans,0.315,YES 2+,4,0.041,-0.002,-0.047,2935
+Mike Evans,0.315,NO 2+,97,0.959,-0.013,-0.013,2935
+Mike Evans,0.315,YES 1+,28,0.27,-0.024,-0.083,11334
+Mike Evans,0.315,NO 1+,73,0.73,-0.014,-0.018,11334
+Luke Farrell,0.019,YES 1+,5,0.019,-0.034,-0.642,8165
+Luke Farrell,0.019,NO 1+,96,0.981,0.018,0.019,8165
+Kyle Juszczyk,0.074,YES 1+,6,0.072,0.008,0.121,65132
+Kyle Juszczyk,0.074,NO 1+,95,0.928,-0.025,-0.026,65132
+Kaelon Black,0.166,YES 1+,16,0.154,-0.016,-0.093,3549
+Kaelon Black,0.166,NO 1+,85,0.846,-0.013,-0.015,3549
+Keenan Allen,0.136,YES 1+,18,0.128,-0.063,-0.329,4515
+Keenan Allen,0.136,NO 1+,83,0.872,0.032,0.039,4515
+George Kittle,0.269,YES 2+,4,0.03,-0.013,-0.3,8499
+George Kittle,0.269,NO 2+,97,0.97,-0.002,-0.002,8499
+George Kittle,0.269,YES 1+,29,0.235,-0.069,-0.228,10639
+George Kittle,0.269,NO 1+,72,0.765,0.031,0.042,10639
+Deebo Samuel,0.229,YES 2+,3,0.023,-0.009,-0.279,3370
+Deebo Samuel,0.229,YES 1+,19,0.204,0.003,0.016,12586
+Deebo Samuel,0.229,NO 1+,82,0.796,-0.034,-0.041,12586
+Christian McCaffrey,0.593,YES 3+,4,0.022,-0.02,-0.479,6336
+Christian McCaffrey,0.593,NO 3+,97,0.978,0.006,0.006,6336
+Christian McCaffrey,0.593,YES 2+,18,0.12,-0.07,-0.37,15593
+Christian McCaffrey,0.593,NO 2+,83,0.88,0.04,0.048,15593
+Christian McCaffrey,0.593,YES 1+,57,0.448,-0.139,-0.237,33244
+Christian McCaffrey,0.593,NO 1+,44,0.552,0.095,0.207,33244
+Zach Charbonnet,0.631,YES 2+,10,0.133,0.027,0.253,2274
+Zach Charbonnet,0.631,NO 2+,91,0.867,-0.049,-0.054,2274
+Zach Charbonnet,0.631,YES 1+,44,0.471,0.013,0.029,4486
+Zach Charbonnet,0.631,NO 1+,57,0.529,-0.058,-0.099,4486
+Tory Horton,0.057,YES 1+,9,0.055,-0.041,-0.428,939
+Tory Horton,0.057,NO 1+,92,0.945,0.02,0.022,939
+Rashid Shaheed,0.197,YES 1+,16,0.179,0.01,0.058,388
+Rashid Shaheed,0.197,NO 1+,86,0.821,-0.048,-0.055,388
+Jaxon Smith-Njigba,0.544,YES 2+,10,0.104,-0.002,-0.023,54153
+Jaxon Smith-Njigba,0.544,NO 2+,91,0.896,-0.02,-0.022,54153
+Jaxon Smith-Njigba,0.544,YES 1+,44,0.418,-0.039,-0.086,18225
+Jaxon Smith-Njigba,0.544,NO 1+,57,0.582,-0.005,-0.009,18225
+Jadarian Price,0.221,YES 2+,3,0.02,-0.012,-0.365,25936
+Jadarian Price,0.221,YES 1+,24,0.197,-0.055,-0.219,1154
+Jadarian Price,0.221,NO 1+,77,0.803,0.02,0.026,1154
+Eric Saubert,0.049,YES 1+,5,0.048,-0.005,-0.101,274
+Eric Saubert,0.049,NO 1+,96,0.952,-0.011,-0.011,274
+Cooper Kupp,0.137,YES 1+,17,0.127,-0.053,-0.296,2810
+Cooper Kupp,0.137,NO 1+,84,0.873,0.024,0.028,2810
+AJ Barner,0.204,YES 2+,4,0.018,-0.025,-0.576,3565
+AJ Barner,0.204,NO 2+,97,0.982,0.01,0.01,3565
+AJ Barner,0.204,YES 1+,24,0.185,-0.067,-0.267,15401
+AJ Barner,0.204,NO 1+,77,0.815,0.032,0.041,15401
