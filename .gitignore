@@ -14,3 +14,5 @@ ncaab/data/sharp_raw/
 ncaab/paper/maker_live_log.csv
 wcbb/data/*.parquet
 wcbb/data/kalshi_raw/
+events/data/raw/
+events/data/*.parquet
