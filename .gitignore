@@ -11,3 +11,4 @@ ncaab/data/odds_raw/
 ncaab/data/*.parquet
 ncaab/data/kalshi_raw/
 ncaab/data/sharp_raw/
+ncaab/paper/maker_live_log.csv
