@@ -5,7 +5,9 @@
 Columns (translated from French): date, tournament, category (Main tour / Challenger / ITF ...),
 gender (atp/wta), surface (hard/clay/grass/...), round, p1/p2 names+ids, opening & closing
 decimal odds for p1/p2 (Pinnacle), winner id, score.
-Each match appears once; p1/p2 order is the site's, NOT winner-first, so no ordering leak.
+Each match appears once. Rows WITH odds are p1/p2 balanced (p1 wins 50.7% vs 50.9% implied); rows
+WITHOUT odds are mostly winner-first, which is harmless for Elo (symmetric update) but means
+nothing should be scored on rows without odds.
 """
 import sys
 import urllib.request
@@ -54,7 +56,9 @@ def load():
     # Walkovers (no match played) are void everywhere -> excluded. Retirements are KEPT and graded
     # on the player who advanced: that is how Kalshi settles tennis match markets.
     s = d.score.fillna("").str.lower().str.strip()
-    d["walkover"] = s.str.contains(r"w\.?o|walkover|forfait", regex=True) | (s == "")
+    # 'w/o' (2026 format), 'w.o', 'wo', 'walkover'. Empty scores are NOT walkovers: in 2021-25 they're
+    # 18-30% of rows and many are real matches (audit). Only an explicit marker voids a match.
+    d["walkover"] = s.str.contains(r"\bw\s*[/.]?\s*o\b|walkover|forfait", regex=True)
     # Only explicit markers: many scores are snapshots missing the last game ("6-3 5-2" = finished
     # 6-3 6-2), so an "unfinished-looking" last set is NOT evidence of a retirement.
     d["retired"] = s.str.contains(r"\bret|\babd?\b|\bdef\b", regex=True)

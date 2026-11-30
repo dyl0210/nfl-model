@@ -79,7 +79,10 @@ def lookup(hist, player, before, surface, w=0.3):
 def main():
     hist = build()
     d = data.load()
-    start = d.groupby("tournament_id").date.transform("min").dt.normalize()
+    # Sackmann dates an event by its Monday; Valuebet's first recorded day can be up to ~3 days later,
+    # so "before the Valuebet start" could include the event itself (audit: 2.8% leaked rows).
+    # Use ratings from events dated at least 4 days before the Valuebet start.
+    start = d.groupby("tournament_id").date.transform("min").dt.normalize() - pd.Timedelta(days=4)
     out = []
     cache = {}
     for mid, g, p1, p2, sf, st in zip(d.match_id, d.gender, d.p1, d.p2, d.surface, start):

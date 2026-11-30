@@ -91,6 +91,10 @@ def main():
     md += ["## DEV betting grid (bets at opening price)", g.round(4).to_markdown(index=False), ""]
     # selection rule fixed in advance: blend model, threshold with best DEV avg CLV among >=1000 bets
     cand = g[(g.model == "blend") & (g.bets >= 1000)]
+    if cand.empty:   # audit: the blend ~equals the opening line, so it almost never bets
+        md += ["**No blend threshold produced ≥1000 DEV bets: the blend barely departs from the opening "
+               "line, so there is nothing to bet. See elo_gap.md for the raw-Elo disagreement test.**"]
+        (ROOT / "reports/summary.md").write_text("\n".join(md)); print("\n".join(md)); return
     thr = float(cand.sort_values("avg_clv", ascending=False).thr.iloc[0])
     hb = bets(hold, "blend", thr)
     hb.to_csv(ROOT / "reports/holdout_bets.csv", index=False)
