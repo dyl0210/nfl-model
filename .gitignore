@@ -4,3 +4,6 @@ audit/
 *.zip
 data/odds_raw/
 data/props_raw/
+tennis/data/kalshi_raw/
+tennis/data/sackmann/
+tennis/data/*.parquet
