@@ -31,17 +31,21 @@ def nn(s):
 
 
 def event_teams():
-    """event_ticker -> list of the two Kalshi team names (yes_sub_title of both markets)."""
+    """event_ticker -> list of the two Kalshi team names (yes_sub_title of both markets). Cached."""
+    cache = ROOT / "data/event_teams.json"
+    if cache.exists():
+        return json.loads(cache.read_text())
+    from kalshi_hist import get
     out, cur = {}, ""
     for _ in range(10):
-        d = json.load(urllib.request.urlopen(
-            f"{API}/markets?series_ticker=KXNCAAMBGAME&status=settled&limit=1000" + (f"&cursor={cur}" if cur else ""), timeout=30))
+        d = get(f"{API}/markets?series_ticker=KXNCAAMBGAME&status=settled&limit=1000" + (f"&cursor={cur}" if cur else ""))
         for m in d.get("markets", []):
             out.setdefault(m["event_ticker"], []).append(m.get("yes_sub_title"))
         cur = d.get("cursor")
         if not cur or not d.get("markets"):
             break
         time.sleep(0.6)
+    cache.write_text(json.dumps(out))
     return out
 
 
