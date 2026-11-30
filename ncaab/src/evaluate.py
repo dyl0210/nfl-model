@@ -28,8 +28,8 @@ def nn(s):
 def join():
     g = pd.read_parquet(ROOT / "data/preds.parquet")
     o = pd.read_parquet(ROOT / "data/odds.parquet")
-    o["day"] = o.commence.dt.tz_convert("US/Eastern").dt.tz_localize(None).dt.normalize()
-    g["day_et"] = g.date.dt.tz_localize("UTC").dt.tz_convert("US/Eastern").dt.tz_localize(None).dt.normalize()
+    o["day"] = o.commence.dt.tz_convert("America/New_York").dt.tz_localize(None).dt.normalize()
+    g["day_et"] = g.date.dt.tz_localize("UTC").dt.tz_convert("America/New_York").dt.tz_localize(None).dt.normalize()
     names = sorted(set(g.home) | set(g.away))
     key = {nn(n): n for n in names}
     cache = {}
@@ -38,8 +38,8 @@ def join():
         if n in cache:
             return cache[n]
         k = nn(n)
-        hit = key.get(k) or (difflib.get_close_matches(k, key.keys(), n=1, cutoff=0.88) or [None])[0]
-        cache[n] = key.get(hit) if hit else None
+        hit = k if k in key else (difflib.get_close_matches(k, key.keys(), n=1, cutoff=0.88) or [None])[0]
+        cache[n] = key[hit] if hit else None
         return cache[n]
 
     o["h"], o["a"] = o.home.map(to_espn), o.away.map(to_espn)
