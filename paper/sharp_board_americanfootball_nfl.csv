@@ -1,0 +1,57 @@
+game,commence,market,bet,kalshi_odds,kalshi_cents,fee_cents,sharp_prob,n_sharps,edge_after_fee
+Miami Dolphins @ Denver Broncos,2026-12-06T18:00:00Z,h2h,Denver Broncos,-1011,91.0,0.58,0.9034,2,-0.0135
+Kansas City Chiefs @ Los Angeles Rams,2026-12-04T01:15:00Z,spreads,Kansas City Chiefs -2.5,104,49.0,1.75,0.5,1,-0.0152
+Green Bay Packers @ New Orleans Saints,2026-12-06T18:00:00Z,h2h,Green Bay Packers,-270,73.0,1.39,0.7323,2,-0.0152
+Washington Commanders @ Tennessee Titans,2026-12-06T18:00:00Z,spreads,Tennessee Titans 5.5,104,49.0,1.75,0.5,1,-0.0152
+Buffalo Bills @ New England Patriots,2026-12-06T21:25:00Z,h2h,Buffalo Bills,-456,82.0,1.04,0.8179,2,-0.0152
+Philadelphia Eagles @ Arizona Cardinals,2026-12-06T21:05:00Z,h2h,Philadelphia Eagles,-203,67.0,1.55,0.6721,2,-0.0195
+Jacksonville Jaguars @ Chicago Bears,2026-12-06T18:00:00Z,totals,Under 49.5,-104,51.0,1.75,0.5169,1,-0.0198
+Carolina Panthers @ Tampa Bay Buccaneers,2026-12-01T01:15:00Z,spreads,Carolina Panthers 3.5,-104,51.0,1.75,0.5167,2,-0.0201
+San Francisco 49ers @ New York Giants,2026-12-06T18:00:00Z,h2h,San Francisco 49ers,-245,71.0,1.45,0.71,2,-0.0202
+Kansas City Chiefs @ Los Angeles Rams,2026-12-04T01:15:00Z,h2h,Kansas City Chiefs,-117,53.9,1.74,0.5451,2,-0.0206
+Jacksonville Jaguars @ Chicago Bears,2026-12-06T18:00:00Z,h2h,Chicago Bears,-178,64.0,1.62,0.6415,2,-0.0229
+Philadelphia Eagles @ Arizona Cardinals,2026-12-06T21:05:00Z,spreads,Philadelphia Eagles -4.5,100,50.0,1.76,0.5054,2,-0.0235
+Dallas Cowboys @ Seattle Seahawks,2026-12-08T01:15:00Z,h2h,Seattle Seahawks,-285,74.0,1.35,0.7355,2,-0.0242
+Cincinnati Bengals @ Cleveland Browns,2026-12-06T18:00:00Z,h2h,Cincinnati Bengals,-355,78.0,1.21,0.7728,2,-0.0246
+Green Bay Packers @ New Orleans Saints,2026-12-06T18:00:00Z,spreads,New Orleans Saints 6.5,104,49.0,1.75,0.4949,2,-0.0252
+Carolina Panthers @ Minnesota Vikings,2026-12-06T21:25:00Z,h2h,Minnesota Vikings,-270,73.0,1.39,0.7231,1,-0.0276
+Jacksonville Jaguars @ Chicago Bears,2026-12-06T18:00:00Z,spreads,Jacksonville Jaguars 3.5,-104,51.0,1.75,0.5108,1,-0.0312
+Cincinnati Bengals @ Cleveland Browns,2026-12-06T18:00:00Z,spreads,Cleveland Browns 7.5,-104,51.0,1.75,0.5108,1,-0.0312
+Carolina Panthers @ Tampa Bay Buccaneers,2026-12-01T01:15:00Z,h2h,Tampa Bay Buccaneers,-178,64.0,1.62,0.6351,2,-0.0326
+Carolina Panthers @ Tampa Bay Buccaneers,2026-12-01T01:15:00Z,totals,Under 43.5,100,50.0,1.76,0.5,2,-0.034
+Carolina Panthers @ Minnesota Vikings,2026-12-06T21:25:00Z,totals,Under 42.5,100,50.0,1.76,0.5,1,-0.034
+Houston Texans @ Pittsburgh Steelers,2026-12-07T01:20:00Z,h2h,Pittsburgh Steelers,144,41.0,1.7,0.4122,2,-0.0342
+Detroit Lions @ Atlanta Falcons,2026-12-06T18:00:00Z,totals,Under 51.5,100,50.0,1.76,0.4989,2,-0.0362
+Washington Commanders @ Tennessee Titans,2026-12-06T18:00:00Z,h2h,Tennessee Titans,233,30.0,1.48,0.3032,2,-0.0377
+Washington Commanders @ Tennessee Titans,2026-12-06T18:00:00Z,h2h,Washington Commanders,-245,71.0,1.45,0.6968,2,-0.0385
+Detroit Lions @ Atlanta Falcons,2026-12-06T18:00:00Z,h2h,Detroit Lions,-223,69.0,1.5,0.6782,2,-0.0386
+Miami Dolphins @ Denver Broncos,2026-12-06T18:00:00Z,totals,Under 36.5,-108,51.9,1.75,0.5158,1,-0.0389
+Detroit Lions @ Atlanta Falcons,2026-12-06T18:00:00Z,h2h,Atlanta Falcons,212,32.1,1.53,0.3218,2,-0.0416
+Kansas City Chiefs @ Los Angeles Rams,2026-12-04T01:15:00Z,totals,Over 43.5,100,50.0,1.76,0.4955,2,-0.0427
+Kansas City Chiefs @ Los Angeles Rams,2026-12-04T01:15:00Z,totals,Under 43.5,-104,51.0,1.75,0.5045,2,-0.0432
+Houston Texans @ Pittsburgh Steelers,2026-12-07T01:20:00Z,h2h,Houston Texans,-150,60.0,1.69,0.5878,2,-0.0472
+Detroit Lions @ Atlanta Falcons,2026-12-06T18:00:00Z,totals,Over 51.5,-104,51.0,1.75,0.5011,2,-0.0496
+Carolina Panthers @ Tampa Bay Buccaneers,2026-12-01T01:15:00Z,totals,Over 43.5,-104,51.0,1.75,0.5,2,-0.0518
+Carolina Panthers @ Minnesota Vikings,2026-12-06T21:25:00Z,spreads,Minnesota Vikings -6.5,-104,51.0,1.75,0.5,1,-0.0518
+Cincinnati Bengals @ Cleveland Browns,2026-12-06T18:00:00Z,spreads,Cincinnati Bengals -7.5,100,50.0,1.76,0.4892,1,-0.0549
+Jacksonville Jaguars @ Chicago Bears,2026-12-06T18:00:00Z,spreads,Chicago Bears -3.5,100,50.0,1.76,0.4892,1,-0.0549
+Carolina Panthers @ Tampa Bay Buccaneers,2026-12-01T01:15:00Z,h2h,Carolina Panthers,170,37.0,1.64,0.3649,2,-0.0565
+Green Bay Packers @ New Orleans Saints,2026-12-06T18:00:00Z,spreads,Green Bay Packers -6.5,-108,51.9,1.75,0.5051,2,-0.0589
+Philadelphia Eagles @ Arizona Cardinals,2026-12-06T21:05:00Z,spreads,Arizona Cardinals 4.5,-104,51.0,1.75,0.4946,2,-0.0621
+Cincinnati Bengals @ Cleveland Browns,2026-12-06T18:00:00Z,h2h,Cleveland Browns,335,23.0,1.24,0.2272,2,-0.0624
+Miami Dolphins @ Denver Broncos,2026-12-06T18:00:00Z,totals,Over 36.5,100,50.0,1.76,0.4842,1,-0.0646
+Kansas City Chiefs @ Los Angeles Rams,2026-12-04T01:15:00Z,h2h,Los Angeles Rams,113,46.9,1.75,0.4549,2,-0.0659
+Carolina Panthers @ Tampa Bay Buccaneers,2026-12-01T01:15:00Z,spreads,Tampa Bay Buccaneers -3.5,100,50.0,1.76,0.4833,2,-0.0662
+Jacksonville Jaguars @ Chicago Bears,2026-12-06T18:00:00Z,totals,Over 49.5,100,50.0,1.76,0.4831,1,-0.0666
+Carolina Panthers @ Minnesota Vikings,2026-12-06T21:25:00Z,spreads,Carolina Panthers 6.5,-108,51.9,1.75,0.5,1,-0.0684
+Kansas City Chiefs @ Los Angeles Rams,2026-12-04T01:15:00Z,spreads,Los Angeles Rams 2.5,-108,51.9,1.75,0.5,1,-0.0684
+Carolina Panthers @ Minnesota Vikings,2026-12-06T21:25:00Z,totals,Over 42.5,-108,51.9,1.75,0.5,1,-0.0684
+Washington Commanders @ Tennessee Titans,2026-12-06T18:00:00Z,spreads,Washington Commanders -5.5,-108,51.9,1.75,0.5,1,-0.0684
+Dallas Cowboys @ Seattle Seahawks,2026-12-08T01:15:00Z,h2h,Dallas Cowboys,270,27.0,1.39,0.2645,2,-0.0692
+Jacksonville Jaguars @ Chicago Bears,2026-12-06T18:00:00Z,h2h,Jacksonville Jaguars,170,37.0,1.64,0.3585,2,-0.073
+Philadelphia Eagles @ Arizona Cardinals,2026-12-06T21:05:00Z,h2h,Arizona Cardinals,194,34.0,1.58,0.3279,2,-0.0788
+Carolina Panthers @ Minnesota Vikings,2026-12-06T21:25:00Z,h2h,Carolina Panthers,245,29.0,1.45,0.2769,1,-0.0901
+Green Bay Packers @ New Orleans Saints,2026-12-06T18:00:00Z,h2h,New Orleans Saints,257,28.0,1.42,0.2677,2,-0.0906
+Miami Dolphins @ Denver Broncos,2026-12-06T18:00:00Z,h2h,Miami Dolphins,900,10.0,0.64,0.0966,2,-0.0922
+Buffalo Bills @ New England Patriots,2026-12-06T21:25:00Z,h2h,New England Patriots,426,19.0,1.08,0.1821,2,-0.0938
+San Francisco 49ers @ New York Giants,2026-12-06T18:00:00Z,h2h,New York Giants,223,31.0,1.5,0.29,2,-0.1066

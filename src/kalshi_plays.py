@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOG = ROOT / "paper/kalshi_trades.csv"
 
 
-SHARP = ["pinnacle", "betfair_ex_eu", "lowvig"]   # sharpest books available, in priority order
+SHARP = ["pinnacle", "circasports"]   # sharp reference (Bookmaker.eu not available on The Odds API)
 
 
 def sharp_fair(snap, home, away):
