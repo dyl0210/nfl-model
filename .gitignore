@@ -9,3 +9,5 @@ tennis/data/sackmann/
 tennis/data/*.parquet
 ncaab/data/odds_raw/
 ncaab/data/*.parquet
+ncaab/data/kalshi_raw/
+ncaab/data/sharp_raw/
