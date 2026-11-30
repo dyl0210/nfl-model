@@ -7,3 +7,5 @@ data/props_raw/
 tennis/data/kalshi_raw/
 tennis/data/sackmann/
 tennis/data/*.parquet
+ncaab/data/odds_raw/
+ncaab/data/*.parquet
