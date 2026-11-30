@@ -36,7 +36,7 @@ def join():
     k = pd.read_parquet(ROOT / "data/kalshi_tennis.parquet")
     k["player"] = k.title.str.replace(r"\s+wins.*$", "", regex=True)
     k["pkey"] = k.player.map(norm)
-    k["day"] = pd.to_datetime(k.occurrence).dt.tz_convert(None).dt.normalize()
+    k["day"] = pd.to_datetime(k.occurrence, format="ISO8601", utc=True).dt.tz_convert(None).dt.normalize()
     k["gender"] = np.where(k.series.str.contains("WTA"), "wta", "atp")
     v = data.load()
     v = v[~v.walkover & v.p1_won.notna() & v.o1_close.notna()].copy()
@@ -104,6 +104,11 @@ def main():
           f"({x.event.nunique():,} matches), {x.date.min().date()} → {x.date.max().date()}. "
           f"Kalshi result agrees with Valuebet winner in {x.agree.mean():.1%} (disagreements dropped).", ""]
     x = x[x.agree].sort_values("date").reset_index(drop=True)
+    n_all = len(x)
+    # Only REAL, tradeable quotes: a two-sided book with spread <= 5c. Empty books show ask 0.99 / bid 0
+    # (nobody quoting) and produced fake 20%+ "edges" in the first run.
+    x = x[(x.yes_bid > 0.01) & (x.yes_ask < 0.99) & ((x.yes_ask - x.yes_bid) <= 0.05)].reset_index(drop=True)
+    md += [f"Tradeable pre-match quotes (bid>1c, ask<99c, spread<=5c): {len(x):,} of {n_all:,}.", ""]
     x["mid"] = (x.yes_ask + x.yes_bid) / 2
     y = x.won
     acc = pd.DataFrame([dict(source=c, logloss=ll(x[c].clip(0.01, 0.99), y), brier=float(np.mean((x[c] - y) ** 2)))
@@ -136,7 +141,7 @@ def main():
                 bys = pd.DataFrame({k: summ(v) for k, v in ht.groupby("series")}).T
                 md += [bys.round(4).to_markdown(), ""]
     (ROOT / "reports/kalshi_vs_pinnacle.md").write_text("\n".join(md))
-    x.to_parquet(ROOT / "data/kalshi_joined.parquet")
+    x.drop(columns=["band"], errors="ignore").to_parquet(ROOT / "data/kalshi_joined.parquet")
     print("\n".join(md))
 
 

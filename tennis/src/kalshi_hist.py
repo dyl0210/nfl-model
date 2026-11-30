@@ -71,12 +71,20 @@ def main():
                 f.write_text(json.dumps(c))
                 time.sleep(0.35)
             seen_events.add(m["event_ticker"])
-            cs = [x for x in c.get("candlesticks", []) if x.get("yes_ask", {}).get("close_dollars")]
+            # Kalshi's occurrence_datetime is NOT reliable (42% of ATP markets list a start AFTER the market
+            # closed), so in-play/finished prices leaked in. Cutoff = min(listed start, close - 4h): almost no
+            # tennis match lasts > 4h, so a candle ending before close-4h is pre-match.
+            close_ts = int(dt.datetime.fromisoformat(m["close_time"].replace("Z", "+00:00")).timestamp())
+            occ_ts = int(dt.datetime.fromisoformat(occ.replace("Z", "+00:00")).timestamp())
+            cutoff = min(occ_ts, close_ts - 4 * 3600)
+            cs = [x for x in c.get("candlesticks", []) if x.get("yes_ask", {}).get("close_dollars")
+                  and x["end_period_ts"] <= cutoff]
             if not cs:
                 continue
             last = cs[-1]
             ask = float(last["yes_ask"]["close_dollars"]); bid = float(last["yes_bid"]["close_dollars"] or 0)
-            rows.append(dict(series=s, ticker=m["ticker"], event=m["event_ticker"], title=m.get("title"),
+            rows.append(dict(close_time=m["close_time"], hours_before_close=(close_ts - last["end_period_ts"]) / 3600,
+                             series=s, ticker=m["ticker"], event=m["event_ticker"], title=m.get("title"),
                              event_title=None, occurrence=occ, result=m.get("result"), yes_ask=ask, yes_bid=bid,
                              last_trade=float(last["price"]["close_dollars"]) if last.get("price", {}).get("close_dollars") else None,
                              candle_end=last["end_period_ts"], vol=float(last.get("volume_fp") or 0),

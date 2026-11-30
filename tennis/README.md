@@ -20,3 +20,14 @@ python3 src/evaluate2.py         # long Elo vs Pinnacle -> reports/summary_long_
 python3 src/kalshi_hist.py       # Kalshi settled tennis markets + pre-match prices
 python3 src/kalshi_vs_pinnacle.py  # Kalshi vs Pinnacle backtest -> reports/kalshi_vs_pinnacle.md
 ```
+
+## Results so far
+- **Elo (2021+ and 2000+ history) vs Pinnacle:** no edge. Long-history Elo predicts line *movement*
+  (+2.9% excess CLV vs a matched zero-skill baseline, 2024-26) but not outcomes (excess ROI +0.6% ± 4%).
+  See reports/elo_gap.md and the independent audit in reports/audit.md.
+- **Kalshi vs Pinnacle (reports/kalshi_vs_pinnacle.md):** ~3,700 tradeable Kalshi match prices Sep-Nov 2026.
+  Kalshi's pre-match price is as accurate as Pinnacle's (between Pinnacle open and close). Buying Kalshi when
+  it is >=4% cheaper than Pinnacle's opening fair price: +13% on DEV, +5.3% on HOLD (115 bets, ±25%) —
+  positive in both halves but far from proven. Kalshi longshots under 20c lose badly (favourite-longshot bias).
+- Two leaks found and fixed in the Kalshi data: empty order books (99c ask / 0 bid) and Kalshi's unreliable
+  "occurrence" time (42% list a start after the market closed) -> price now taken >=4h before close.
