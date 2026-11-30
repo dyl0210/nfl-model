@@ -25,7 +25,7 @@ CAPS = [0.03, 0.05, 0.10, 0.15, 0.20]
 def snapshots():
     m = pd.read_parquet(ROOT / "data/markets.parquet")
     d = pd.read_parquet(ROOT / "data/daily.parquet")
-    m["close_ts"] = pd.to_datetime(m.close_time, format="ISO8601", utc=True).astype("int64") // 10**9
+    m["close_ts"] = pd.to_datetime(m.close_time, format="ISO8601", utc=True).map(lambda t: int(t.timestamp()))
     d = d.merge(m[["ticker", "close_ts"]], on="ticker")
     out = []
     for h in HORIZONS:
