@@ -93,5 +93,36 @@ def main(kind):
         print("saved", len(rows))
 
 
+def lines():
+    """Spread/total strikes near the sharp line for games already matched in the moneyline backtest."""
+    import numpy as np
+    rows_game = pd.read_parquet(ROOT / "data/kalshi_vs_sharp_rows.parquet")
+    codes = {e.split("-", 1)[1] for e in rows_game.event}          # e.g. 26NOV28LOUCREI
+    sh = pd.read_parquet(ROOT / "data/sharp_lines.parquet")
+    out = []
+    for series, kind, width in (("KXNCAAMBSPREAD", "spread", 6), ("KXNCAAMBTOTAL", "total", 9)):
+        ms = [m for m in markets(series) if m["event_ticker"].split("-", 1)[1] in codes]
+        print(series, len(ms), "markets for matched games", flush=True)
+        # crude centre per event from the strikes Kalshi listed (they centre ladders on the market line)
+        by_ev = {}
+        for m in ms:
+            by_ev.setdefault(m["event_ticker"], []).append(m)
+        for ev, group in by_ev.items():
+            ks = sorted(g.get("floor_strike") or 0 for g in group)
+            centre = np.median(ks)
+            for m in group:
+                if abs((m.get("floor_strike") or 0) - centre) > width:
+                    continue
+                r = price(series, m)
+                if r:
+                    r["kind"] = kind
+                    out.append(r)
+        print(series, "priced", sum(1 for r in out if r["kind"] == kind), flush=True)
+    pd.DataFrame(out).to_parquet(ROOT / "data/kalshi_lines.parquet")
+    print("saved", len(out))
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "lines":
+        lines(); sys.exit()
     main(sys.argv[1])
