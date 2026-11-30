@@ -122,7 +122,38 @@ def lines():
     print("saved", len(out))
 
 
+def secondary():
+    """First-half spread/total and full-game team totals for games matched in the moneyline backtest."""
+    import numpy as np
+    rows_game = pd.read_parquet(ROOT / "data/kalshi_vs_sharp_rows.parquet")
+    codes = {e.split("-", 1)[1] for e in rows_game.event}
+    out = []
+    for series, kind, width in (("KXNCAAMB1HTOTAL", "h1_total", 5), ("KXNCAAMB1HSPREAD", "h1_spread", 4),
+                                ("KXNCAAMBTEAMTOTAL", "team_total", 5)):
+        ms = [m for m in markets(series) if m["event_ticker"].split("-", 1)[1] in codes]
+        print(series, len(ms), "markets for matched games", flush=True)
+        by_ev = {}
+        for m in ms:
+            # team totals: one ladder per team -> group by event + team code suffix
+            key = m["event_ticker"] + ("|" + m["ticker"].rsplit("-", 1)[1].rstrip("0123456789") if kind == "team_total" else "")
+            by_ev.setdefault(key, []).append(m)
+        for ev, group in by_ev.items():
+            centre = np.median([g.get("floor_strike") or 0 for g in group])
+            for m in group:
+                if abs((m.get("floor_strike") or 0) - centre) > width:
+                    continue
+                r = price(series, m)
+                if r:
+                    r["kind"] = kind
+                    out.append(r)
+        print(series, "priced", sum(1 for r in out if r["kind"] == kind), flush=True)
+        pd.DataFrame(out).to_parquet(ROOT / "data/kalshi_secondary.parquet")
+    print("saved", len(out))
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "secondary":
+        secondary(); sys.exit()
     if sys.argv[1] == "lines":
         lines(); sys.exit()
     main(sys.argv[1])
