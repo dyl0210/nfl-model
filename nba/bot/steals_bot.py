@@ -127,9 +127,26 @@ def refresh_data():
         subprocess.run(cmd, check=True, capture_output=True)
 
 
-def targets(board, now):
+def size_factors():
+    """Stake multiplier per player from how much we know: sample size and minutes stability.
+    games: <20 games scales down linearly (floor 0.4). minutes CV (last 10 played games): stable roles get full size,
+    volatile minutes (bench roles, returning from injury) get 0.7 / 0.5. Uncertain projections -> smaller bets."""
+    box = pd.read_parquet(ROOT / "data/box.parquet")
+    box = box[(~box.dnp) & (box["min"] > 0)].sort_values("date")
+    out = {}
+    for pl, g in box.groupby("player"):
+        last = g["min"].tail(10)
+        cv = last.std() / last.mean() if len(last) >= 3 and last.mean() > 0 else 1.0
+        f_games = float(np.clip(len(g) / 20, 0.4, 1.0))
+        f_cv = 1.0 if cv < 0.20 else (0.7 if cv < 0.35 else 0.5)
+        out[stocks_v2.nname(pl)] = round(f_games * f_cv, 2)
+    return out
+
+
+def targets(board, now, sizes=None):
     """Orders the bot wants right now: {ticker: (no_cents, count, info)}."""
     c = CFG
+    sizes = sizes or {}
     b = board[(board.stat == "stl")].copy()
     b["tip"] = pd.to_datetime(b.tip, utc=True)
     mins = (b.tip - now).dt.total_seconds() / 60
@@ -144,10 +161,11 @@ def targets(board, now):
         edge = fair_no - no_c / 100 - 0.0175 * (no_c / 100) * (1 - no_c / 100)
         if no_c < c["MIN_NO_CENTS"] or no_c > c["MAX_NO_CENTS"] or edge < c["MIN_EDGE"] or edge > c["MAX_EDGE"]:
             continue                           # MAX_EDGE: huge 'edges' are usually news the model can't see
-        count = int(c["MAX_DOLLARS_PER_ORDER"] // (no_c / 100))
+        mult = sizes.get(stocks_v2.nname(r.market.split(":")[0]), 0.5)
+        count = int(c["MAX_DOLLARS_PER_ORDER"] * mult // (no_c / 100))
         if count >= 1:
             out[r.ticker] = (no_c, count, dict(market=r.market, model=r.model, bid=r.bid, ask=r.ask, edge=round(edge, 3),
-                                               tip=r.tip.isoformat(), proj_min=r.proj_min))
+                                               tip=r.tip.isoformat(), proj_min=r.proj_min, size_mult=mult))
     return out
 
 
@@ -158,6 +176,7 @@ def run(hours, live):
     mode = "LIVE" if live else "PAPER"
     print(f"[{mode}] steals bot, limits: {json.dumps(CFG)}", flush=True)
     refresh_data()
+    sizes = size_factors()
     end = time.time() + hours * 3600
     mine = {}            # ticker -> dict(order_id, no_c, count, posted_ts, info)
     spent_today = 0.0
@@ -173,7 +192,7 @@ def run(hours, live):
                 board = stocks_v2.live(quiet=True); last_board = time.time()
             except Exception as e:
                 print("board failed:", e, flush=True); time.sleep(60); continue
-        want = targets(board, now)
+        want = targets(board, now, sizes)
         # cancel orders no longer wanted or whose price changed
         for tk in list(mine):
             o = mine[tk]
