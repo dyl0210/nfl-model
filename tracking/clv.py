@@ -5,7 +5,7 @@ we bet; consistently positive CLV is the fastest evidence that an edge is real (
 anything). "Closing" = last pre-start quote for game markets (same cutoffs as eda/src/fetch.py), or the CURRENT
 mid for markets still open (season futures: running CLV).
 
-Sources:  futures/positions.csv (real NFL futures), wcbb/paper/real_orders.csv (real), wcbb/paper/fav_log.csv (paper),
+Sources:  futures/positions.csv (real NFL futures), futures/paper_picks.csv (paper recs), wcbb/paper/real_orders.csv (real), wcbb/paper/fav_log.csv (paper),
           nba/bot/logs/actions_*.csv (paper steals orders)
   python3 tracking/clv.py      -> tracking/clv_report.csv + printed summary by strategy
 """
@@ -85,6 +85,10 @@ def rows():
         for r in pd.read_csv(f).itertuples():
             tk = r.market.split(" ")[0]
             out.append(dict(strategy="NFL futures (real)", ticker=tk, side=r.side, entry=float(r.entry_price_assumed), label=r.market))
+    f = ROOT / "futures/paper_picks.csv"
+    if f.exists():
+        for r in pd.read_csv(f).itertuples():
+            out.append(dict(strategy=r.strategy, ticker=r.ticker, side=r.side, entry=float(r.entry), label=r.label))
     f = ROOT / "wcbb/paper/fav_log.csv"
     if f.exists():
         for r in pd.read_csv(f).itertuples():

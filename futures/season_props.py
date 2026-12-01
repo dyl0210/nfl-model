@@ -132,7 +132,7 @@ def main(stats_path, games_path):
             pf = float((tot >= r.line).mean())
             ey = pf - (r.ask + float(probs.kalshi_fee(r.ask))) if 0 < r.ask < 1 else np.nan
             en = (1 - pf) - ((1 - r.bid) + float(probs.kalshi_fee(1 - r.bid))) if 0 < r.bid < 1 else np.nan
-            rows.append(dict(player=r.player, team=team, stat=stat.replace("_", " "), line=f"{r.line}+", so_far=int(so_far),
+            rows.append(dict(ticker=r.ticker, player=r.player, team=team, stat=stat.replace("_", " "), line=f"{r.line}+", so_far=int(so_far),
                              games=len(log), left=n_left, per_game=round(mu, 1), proj=round(float(np.median(tot)), 0),
                              fair=round(pf, 3), bid=r.bid, ask=r.ask, spread=round(r.ask - r.bid, 2),
                              edge_yes=round(ey, 3), edge_no=round(en, 3), vol=int(r.vol),

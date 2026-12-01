@@ -1,0 +1,9 @@
+logged_at,strategy,ticker,side,entry,label,fair
+2026-12-01T20:17Z,NFL season props long-shot NO (paper),KXNFLSEASONRECYDS-27C1000-DMETCALF4,NO,0.98,DK Metcalf receiving yards 1000+,0.995
+2026-12-01T20:17Z,NFL season props long-shot NO (paper),KXNFLSEASONRECYDS-27C1000-RRICE4,NO,0.92,Rashee Rice receiving yards 1000+,0.997
+2026-12-01T20:17Z,NFL season props long-shot NO (paper),KXNFLSEASONRECYDS-27C1000-DMOORE2,NO,0.91,DJ Moore receiving yards 1000+,0.973
+2026-12-01T20:17Z,NFL season props long-shot NO (paper),KXNFLSEASONRSHYDS-27C1250-DHENRY22,NO,0.64,Derrick Henry rushing yards 1250+,0.72
+2026-12-01T20:17Z,NFL win totals recs (paper),KXNFLWINS-27SEA-11,YES,0.31,SEA 11+,0.385
+2026-12-01T20:17Z,NFL win totals recs (paper),KXNFLWINS-27TB-7,YES,0.44,TB 7+,0.61
+2026-12-01T20:17Z,NFL win totals recs (paper),KXNFLWINS-27NYG-10,NO,0.44,NYG 10+,0.544
+2026-12-01T20:17Z,NFL win totals recs (paper),KXNFLWINS-27PHI-7,YES,0.4,PHI 7+,0.488

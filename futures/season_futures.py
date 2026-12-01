@@ -22,7 +22,7 @@ from scipy.stats import norm
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src")); sys.path.insert(0, str(Path(__file__).parent))
 import probs  # noqa: E402
-from win_totals import SIG, SHOCK, kalshi_games, ratings  # noqa: E402
+from win_totals import SIG, SHOCK, apply_qb_overrides, kalshi_games, ratings  # noqa: E402
 
 API = "https://api.elections.kalshi.com/trade-api/v2"
 NSIM = 20000
@@ -60,6 +60,7 @@ def setup(games_csv):
     kick = pd.to_datetime(s.gameday + " " + s.gametime.fillna("13:00")).dt.tz_localize("America/New_York")
     started = set(s.game_id[kick <= pd.Timestamp.now(tz="UTC")])
     r, hfa, _ = ratings(s, {k: v for k, v in anchors.items() if k not in started})
+    r = apply_qb_overrides(r)
     rcur = dict(r)
     for x in s[s.result.isna() & s.game_id.isin(anchors) & ~s.game_id.isin(started)].itertuples():
         sp = SIG * norm.ppf(anchors[x.game_id]) - (0 if x.location == "Neutral" else hfa)
@@ -134,7 +135,7 @@ def price(m, p):
 
 def main(games_csv):
     s, anchors, r, rcur, hfa = setup(games_csv)
-    scen = [(r, SIG, SHOCK, False), (r, 14.5, 3.0, False), (r, 13.0, 1.0, False), (rcur, SIG, SHOCK, False), (r, SIG, SHOCK, True)]
+    scen = [(r, SIG, SHOCK, False), (r, 14.0, 4.0, False), (r, 13.0, 2.0, False), (rcur, SIG, SHOCK, False), (r, SIG, SHOCK, True)]
     R = []
     for k, (rr, sig, shk, coin) in enumerate(scen):
         H = simulate(s, anchors, rr, hfa, sig, shk, k)

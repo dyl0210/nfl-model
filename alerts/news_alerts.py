@@ -151,6 +151,11 @@ def main(test=False):
             for nick, code in NICK.items():
                 if re.search(rf"\b{nick}\b", h["headline"]):
                     edges, _, _ = reprice(code)
+                    # record the QB downgrade so every season sim uses it (edit/remove futures/qb_overrides.json by hand)
+                    of = ROOT.parent / "futures/qb_overrides.json"
+                    ov = json.loads(of.read_text()) if of.exists() else {}
+                    ov.setdefault(code, {"delta": -3.0, "note": f"auto: {h['headline'][:80]}"})
+                    of.write_text(json.dumps(ov, indent=1))
                     for e in edges:
                         found.append(f"QB NEWS: {h['headline'][:80]} -> {e}")
     except Exception as e:

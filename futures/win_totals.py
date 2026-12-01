@@ -95,6 +95,17 @@ def kalshi_ladder():
     return out
 
 
+def apply_qb_overrides(r):
+    """futures/qb_overrides.json: {team: {"delta": points}} for QB changes the spread history doesn't know yet
+    (written by alerts/qb_reprice.py on QB-out news, or by hand). Applied to every non-anchored remaining game."""
+    f = Path(__file__).parent / "qb_overrides.json"
+    if f.exists():
+        for team, o in json.load(open(f)).items():
+            if team in r:
+                r[team] += float(o.get("delta", 0))
+    return r
+
+
 def devig(ml_h, ml_a):
     imp = lambda o: 100 / (o + 100) if o > 0 else -o / (-o + 100)
     a, b = imp(ml_h), imp(ml_a)
@@ -108,6 +119,7 @@ def main(games_csv, kjson):
     kick = pd.to_datetime(s.gameday + " " + s.gametime.fillna("13:00")).dt.tz_localize("America/New_York")
     started = set(s.game_id[kick <= pd.Timestamp.now(tz="UTC")])
     r, hfa, rmse = ratings(s, {k: v for k, v in anchors.items() if k not in started})
+    r = apply_qb_overrides(r)
     done, rem = s[s.result.notna()], s[s.result.isna()].copy()
     wins = {t: 0.0 for t in r}
     for x in done.itertuples():
