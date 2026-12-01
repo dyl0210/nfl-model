@@ -242,7 +242,7 @@ def kalshi_open(series):
     return ms
 
 
-def live():
+def live(quiet=False):
     """Tonight: append a synthetic 'next game' row per player, then reuse the same feature code (no leakage risk:
     the row's own stats are zero and excluded from its cumulative sums)."""
     box = pd.read_parquet(ROOT / "data/box.parquet")
@@ -296,7 +296,8 @@ def live():
             a, bd = float(mk.get("yes_ask_dollars") or 0), float(mk.get("yes_bid_dollars") or 0)
             if not (0 < bd < a < 1):
                 continue
-            out.append(dict(stat=stat, market=sub, game=mk["event_ticker"].split("-")[1], proj_min=round(x.iloc[0].proj, 1),
+            out.append(dict(ticker=mk["ticker"], tip=x.iloc[0].date, team=x.iloc[0].team, games=int(x.iloc[0].cum_games),
+                            stat=stat, market=sub, game=mk["event_ticker"].split("-")[1], proj_min=round(x.iloc[0].proj, 1),
                             exp=round(x.iloc[0][f"mu_{stat}"], 2), model=round(p, 3), bid=bd, ask=a, spread=round(a - bd, 2),
                             edge_yes=round(p - a - float(probs.kalshi_fee(a)), 3),
                             edge_no=round((1 - p) - (1 - bd) - float(probs.kalshi_fee(1 - bd)), 3),
@@ -305,8 +306,9 @@ def live():
     d["best"] = d[["edge_yes", "edge_no"]].max(axis=1)
     (ROOT / "paper").mkdir(exist_ok=True)
     d.assign(logged_at=now).to_csv(ROOT / f"paper/stocks_v2_board_{now:%Y%m%d_%H%M}.csv", index=False)
-    pd.set_option("display.width", 220)
-    print(d[d.stat == "stl"].sort_values("best", ascending=False).head(20).to_string(index=False))
+    if not quiet:
+        pd.set_option("display.width", 220)
+        print(d[d.stat == "stl"].sort_values("best", ascending=False).head(20).drop(columns=["ticker"]).to_string(index=False))
     return d
 
 

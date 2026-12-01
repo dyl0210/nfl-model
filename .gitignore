@@ -20,3 +20,4 @@ nba/data/raw/
 eda/data/raw/
 eda/data/
 weather/data/*.parquet
+nba/bot/STOP
