@@ -1,1 +1,1 @@
-{"stl": {"K": 400, "R": 8, "span": 10, "w_ewm": 1.0, "pace": 1, "opp": 1.0, "opp_k": 20, "blow": 0.01, "prior": 0, "home": 0, "own": 0}, "blk": {"K": 100, "R": 4, "span": 10, "w_ewm": 0.4, "pace": 1, "opp": 0.5, "opp_k": 20, "blow": 0.02, "prior": 1.0, "home": 0}}
+{"stl": {"K": 400, "R": 8, "span": 10, "w_ewm": 1.0, "pace": 1, "opp": 1.0, "opp_k": 20, "blow": 0.01, "prior": 0, "home": 0, "own": 0, "inj": 0.5}, "blk": {"K": 100, "R": 4, "span": 10, "w_ewm": 0.4, "pace": 1, "opp": 0.5, "opp_k": 20, "blow": 0.02, "prior": 1.0, "home": 0}}

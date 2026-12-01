@@ -79,6 +79,20 @@ def build(box, sched_spreads=None):
         b[f"ewm{sp}"] = pm.groupby(b.player).transform(lambda x, sp=sp: x.shift().ewm(span=sp, ignore_na=True).mean().ffill())
     b["last_start"] = b.groupby("player").starter.shift().fillna(False).astype(bool)
     LG["poss"] = lg_poss
+    # newly absent rotation minutes: players who logged 15+ min in the team's previous game but don't play this one
+    # (historically from box scores; live, from tonight's injury report -> see live(); known pre-game either way)
+    tg = b[["game", "team", "date"]].drop_duplicates().sort_values("date")
+    pl = b[b.played][["game", "team", "player", "min"]]
+    na = {}
+    for team, g in tg.groupby("team"):
+        games = g.game.tolist()
+        for i, gm in enumerate(games):
+            if i == 0:
+                na[(gm, team)] = 0.0; continue
+            prev = pl[(pl.game == games[i - 1]) & (pl.team == team)]
+            now = set(pl[(pl.game == gm) & (pl.team == team)].player)
+            na[(gm, team)] = float(prev[(~prev.player.isin(now)) & (prev["min"] >= 15)]["min"].sum())
+    b["new_abs"] = [na.get((g_, t_), 0.0) for g_, t_ in zip(b.game, b.team)]
     if sched_spreads is not None:
         b = b.merge(sched_spreads, on="game", how="left")
     else:
@@ -99,6 +113,10 @@ def spreads_by_game():
 def mu(b, stat, P, lr, lr_poss, lr_ast):
     """Expected count for each row under parameter set P."""
     proj = P["w_ewm"] * b[f"ewm{P['span']}"] + (1 - P["w_ewm"]) * b.avg_min
+    if P.get("inj") and "new_abs" in b:
+        # redistribute newly absent minutes to teammates in proportion to their projected minutes (0.5 fit on DEV)
+        tot = proj.groupby([b.game, b.team]).transform("sum")
+        proj = np.minimum(proj + P["inj"] * b.new_abs * proj / tot, 42)
     if P["blow"]:
         proj = proj * (1 - P["blow"] * np.clip(b.abs_spread.fillna(0) - 6, 0, None) * (proj > 26))
     # prior rate per minute: league rate, optionally tilted by role (assist / rebound rate)
@@ -270,6 +288,22 @@ def kalshi_open(series):
 BLEND = json.load(open(ROOT / "data/stocks_v2_blend.json")) if (ROOT / "data/stocks_v2_blend.json").exists() else {}
 
 
+def injury_outs(sched):
+    """{ESPN team abbreviation: [players listed Out]} from ESPN's NBA injury feed (public)."""
+    try:
+        j = json.load(urllib.request.urlopen("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries", timeout=30))
+    except Exception:
+        return {}
+    name2abbr = dict(zip(sched.home_name, sched.home)) | dict(zip(sched.away_name, sched.away))
+    out = {}
+    for tm in j.get("injuries", []):
+        ab = name2abbr.get(tm.get("displayName"))
+        if ab:
+            out[ab] = [i["athlete"]["displayName"] for i in tm.get("injuries", [])
+                       if i.get("status") == "Out" or "ruled out" in (i.get("shortComment") or "").lower()]
+    return out
+
+
 def live(quiet=False):
     """Tonight: append a synthetic 'next game' row per player, then reuse the same feature code (no leakage risk:
     the row's own stats are zero and excluded from its cumulative sums)."""
@@ -305,6 +339,20 @@ def live(quiet=False):
     sp = pd.concat([spreads_by_game().assign(game=lambda z: z.game.astype(str)), pd.DataFrame(spreads)])
     b = build(allbox, sp)
     b = b[b.game.isin(fut.game.unique())].copy()
+    # tonight's injury report (ESPN): ruled-out players are dropped, and their minutes from the team's last game
+    # (if 15+) become 'new_abs' for teammates -- same feature the backtest used from box scores
+    out_players = injury_outs(sched)
+    last_game = box[(~box.dnp) & (box["min"] > 0)].sort_values("date").groupby("team").game.last()
+    na = {}
+    for team, outs in out_players.items():
+        lg_ = box[(box.game == last_game.get(team)) & (box.team == team)]
+        na[team] = float(lg_[lg_.player.map(nname).isin({nname(o) for o in outs}) & (lg_["min"] >= 15)]["min"].sum())
+    b["new_abs"] = b.team.map(na).fillna(0.0)
+    outset = {nname(o) for v in out_players.values() for o in v}
+    b = b[~b.player.map(nname).isin(outset)]
+    if not quiet:
+        print("injury report: ruled out ->", {k: v for k, v in out_players.items() if v}, "| newly absent minutes:",
+              {k: v for k, v in na.items() if v})
     lr, lrp, lra = rates(build(box, None), now)
     b["key"] = b.player.map(nname)
     out = []
