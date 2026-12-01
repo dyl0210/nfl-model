@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import probs  # noqa: E402
 
 KALSHI = {"LAR": "LA", "LA": "LA", "LAC": "LAC", "LV": "LV", "JAC": "JAX", "WAS": "WAS", "NYJ": "NYJ", "NYG": "NYG"}
-SIG, SHOCK, NSIM, HL = 13.5, 2.0, 50000, 1.5   # HL: best next-week spread RMSE (2.77 pts) on weeks 6-13
+SIG, SHOCK, NSIM, HL = 13.0, 3.0, 50000, 1.5   # SIG/SHOCK calibrated on 2015-25 seasons frozen at week 12 (futures/calibration_wins.md)   # HL: best next-week spread RMSE (2.77 pts) on weeks 6-13
 
 
 def ratings(s, anchors=None):
@@ -148,7 +148,7 @@ def main(games_csv, kjson):
             hw = rng.random(NSIM) < p
             W[:, h] += hw; W[:, a] += ~hw
         return W
-    Ws = [sim(SIG, SHOCK), sim(14.5, 3.0, 1), sim(13.0, 1.0, 2), sim(SIG, SHOCK, 3, rcur)]   # base, fat, thin, current-week re-rate
+    Ws = [sim(SIG, SHOCK), sim(14.0, 4.0, 1), sim(13.0, 2.0, 2), sim(SIG, SHOCK, 3, rcur)]   # base, fat, thin, current-week re-rate
     W = Ws[0]
     ms = kalshi_ladder() if kjson == "live" else json.load(open(kjson))
     rows = []
