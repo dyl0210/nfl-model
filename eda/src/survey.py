@@ -76,9 +76,37 @@ def list_markets():
     print("saved", len(df), "markets;", df.category.value_counts().to_dict())
 
 
+def list_recurring():
+    """Per-series listing for recurring non-sports series (daily/weekly/monthly/quarterly): far more efficient than paging
+    every settled market on the exchange (millions of tiny Exotics)."""
+    ss = get(f"{API}/series?limit=50000").get("series", [])
+    pick = [s for s in ss if s.get("frequency") in ("daily", "weekly", "monthly", "quarterly")
+            and s.get("category") not in ("Sports", "Exotics")]
+    print(len(pick), "recurring series", flush=True)
+    rows = []
+    for i, s in enumerate(pick):
+        d = get(f"{API}/markets?series_ticker={s['ticker']}&status=settled&limit=1000")
+        for m in d.get("markets", []):
+            vol = float(m.get("volume_fp") or 0)
+            if vol < MIN_VOL or m.get("result") not in ("yes", "no"):
+                continue
+            rows.append(dict(ticker=m["ticker"], event=m["event_ticker"], series=s["ticker"], category=s.get("category"),
+                             series_title=s.get("title"), frequency=s.get("frequency"), title=m.get("title"),
+                             sub=m.get("yes_sub_title"), open_time=m.get("open_time"), close_time=m["close_time"],
+                             result=m["result"], volume=vol))
+        if i % 100 == 0:
+            print(i, len(rows), flush=True)
+        time.sleep(0.12)
+    df = pd.DataFrame(rows)
+    df["dur_h"] = (pd.to_datetime(df.close_time, utc=True, format="ISO8601") - pd.to_datetime(df.open_time, utc=True, format="ISO8601")).dt.total_seconds() / 3600
+    df.to_parquet(ROOT / "data/survey_markets.parquet")
+    print("saved", len(df), df.groupby("category").series.nunique().to_dict())
+
+
 def quotes():
     df = pd.read_parquet(ROOT / "data/survey_markets.parquet")
-    df = df[(df.dur_h >= 48) & ~df.series.str.startswith(DONE)]
+    df = df[(df.dur_h >= 4) & ~df.series.str.startswith(DONE)]
+    df["hz"] = (df.dur_h / 2).clip(2, HOURS)
     sv = df.groupby(["category", "series"]).volume.sum().reset_index()
     pick = sv.sort_values("volume", ascending=False).groupby("category").head(TOP_SERIES)
     df = df[df.series.isin(pick.series)]
@@ -93,9 +121,9 @@ def quotes():
     out = []
     for i, (ev, g) in enumerate(df.groupby("event")):
         ser = g.series.iloc[0]
-        closes = {r.ticker: ts(r.close_time) for r in g.itertuples()}
-        end = int(max(closes.values()) - HOURS * 3600)
-        start = int(min(closes.values()) - (HOURS + 72) * 3600)
+        closes = {r.ticker: ts(r.close_time) - r.hz * 3600 for r in g.itertuples()}     # per-market cutoff
+        end = int(max(closes.values()))
+        start = int(min(closes.values()) - 72 * 3600)
         f = RAW / f"{ev}.json"
         if f.exists():
             c = json.loads(f.read_text())
@@ -106,7 +134,7 @@ def quotes():
         for tk, cs in zip(c.get("market_tickers", []), c.get("market_candlesticks", [])):
             if tk not in closes:
                 continue
-            cs = [x for x in cs if x["end_period_ts"] <= closes[tk] - HOURS * 3600]
+            cs = [x for x in cs if x["end_period_ts"] <= closes[tk]]
             if cs:
                 x = cs[-1]
                 b, a = x.get("yes_bid", {}).get("close_dollars"), x.get("yes_ask", {}).get("close_dollars")
@@ -187,6 +215,8 @@ def analyze():
                                   yes_band=f"{lo_}-{hi_}", n=a["n"], events=a["events"], roi=a["roi"], lo=a["lo"], hi=a["hi"],
                                   roi_h1=h1.get("roi"), roi_h2=h2.get("roi")))
     sr = pd.DataFrame(srows)
+    if sr.empty:
+        sr = pd.DataFrame(columns=["series", "lo", "roi_h1", "roi_h2", "roi"])
     good = sr[(sr.lo > 0) & (sr.roi_h1 > 0) & (sr.roi_h2 > 0)].sort_values("roi", ascending=False)
     md += ["## Series x strategy with 95% CI above zero AND positive in both halves (candidates — many tests, expect some "
            "false positives)", good.round(3).to_markdown(index=False), "",
@@ -198,4 +228,4 @@ def analyze():
 
 
 if __name__ == "__main__":
-    {"list": list_markets, "quotes": quotes, "analyze": analyze}[sys.argv[1]]()
+    {"list": list_markets, "list2": list_recurring, "quotes": quotes, "analyze": analyze}[sys.argv[1]]()
