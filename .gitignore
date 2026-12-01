@@ -21,3 +21,4 @@ eda/data/raw/
 eda/data/
 weather/data/*.parquet
 nba/bot/STOP
+alerts/state.json
