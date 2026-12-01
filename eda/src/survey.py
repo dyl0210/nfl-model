@@ -27,6 +27,7 @@ import probs  # noqa: E402
 API = "https://api.elections.kalshi.com/trade-api/v2"
 RAW = ROOT / "data/raw/survey"
 MIN_VOL, TOP_SERIES, N_EVENTS, HOURS = 500, 12, 60, 24
+MAX_PAGES = 2500          # Kalshi settles millions of tiny markets; ~2.5M most-recent is plenty
 DONE = ("KXNBA", "KXNCAAMB", "KXNCAAWB", "KXNHL", "KXHIGH", "KXLOWT")   # already studied in detail
 
 
@@ -66,7 +67,7 @@ def list_markets():
         cur = d.get("cursor"); n += 1
         if n % 25 == 0:
             print(n, "pages", len(rows), "kept", flush=True)
-        if not cur or not d.get("markets"):
+        if not cur or not d.get("markets") or n >= MAX_PAGES:
             break
         time.sleep(0.15)
     df = pd.DataFrame(rows)
