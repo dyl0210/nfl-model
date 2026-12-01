@@ -1,0 +1,117 @@
+"""Settled Kalshi basketball markets + a leak-safe PRE-GAME quote for each (EDA data).
+
+For each series: list every settled market (result, strike, volume), then one event-level hourly
+candlestick call per game (all markets in the event at once). Quote = last hourly candle that ENDS
+before the cutoff:
+  NBA:  cutoff = ESPN tip time - 30 min (nba/data/schedule.parquet), fallback close_time - 3.5h
+  CBB:  cutoff = close_time - 3h   (close ~30 min after the final horn; validated earlier in ncaab/)
+Raw event candles cached in eda/data/raw/<series>/<event>.json.
+  python3 eda/src/fetch.py KXNBAPTS KXNBAREB ...     -> eda/data/<series>.parquet
+"""
+import datetime as dt
+import json
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+API = "https://api.elections.kalshi.com/trade-api/v2"
+K2E = {"GSW": "GS", "NOP": "NO", "NYK": "NY", "SAS": "SA", "UTA": "UTAH", "WAS": "WSH"}
+
+
+def get(url):
+    for a in range(8):
+        try:
+            return json.load(urllib.request.urlopen(url, timeout=40))
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                time.sleep(1.5 * (a + 1)); continue
+            if e.code == 404:
+                return {}
+            time.sleep(2)
+        except Exception:
+            time.sleep(2)
+    return {}
+
+
+def ts(s):
+    return int(dt.datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp())
+
+
+def settled(series):
+    out, cur = [], ""
+    while True:
+        d = get(f"{API}/markets?series_ticker={series}&status=settled&limit=1000" + (f"&cursor={cur}" if cur else ""))
+        out += d.get("markets", []); cur = d.get("cursor")
+        if not cur or not d.get("markets"):
+            break
+        time.sleep(0.2)
+    return out
+
+
+def nba_tips():
+    f = ROOT.parent / "nba/data/schedule.parquet"
+    if not f.exists():
+        return {}
+    s = pd.read_parquet(f)
+    s["d"] = s.date.dt.tz_convert("America/New_York").dt.strftime("%y%b%d").str.upper()
+    return {(r.d, r.away, r.home): int(r.date.timestamp()) for r in s.itertuples()}
+
+
+def main(series_list):
+    tips = nba_tips()
+    for series in series_list:
+        raw = ROOT / "data/raw" / series
+        raw.mkdir(parents=True, exist_ok=True)
+        ms = settled(series)
+        print(series, len(ms), "settled markets", flush=True)
+        if not ms:
+            continue
+        by_ev = {}
+        for m in ms:
+            by_ev.setdefault(m["event_ticker"], []).append(m)
+        rows = []
+        for i, (ev, mm) in enumerate(by_ev.items()):
+            close = max(ts(m["close_time"]) for m in mm)
+            cut = close - int(3 * 3600)
+            if series.startswith("KXNBA"):
+                cut = close - int(3.5 * 3600)
+                code = ev.split("-")[1]            # 26NOV30NOPSAC
+                day, teams = code[:7], code[7:]
+                for k in range(2, 5):
+                    a, h = K2E.get(teams[:k], teams[:k]), K2E.get(teams[k:], teams[k:])
+                    if (day, a, h) in tips:
+                        cut = tips[(day, a, h)] - 1800; break
+            f = raw / f"{ev}.json"
+            if f.exists():
+                c = json.loads(f.read_text())
+            else:
+                c = get(f"{API}/series/{series}/events/{ev}/candlesticks?start_ts={cut - 3 * 86400}&end_ts={cut}&period_interval=60")
+                f.write_text(json.dumps(c)); time.sleep(0.15)
+            q = {}
+            for tk, cs in zip(c.get("market_tickers", []), c.get("market_candlesticks", [])):
+                cs = [x for x in cs if x["end_period_ts"] <= cut]
+                if cs:
+                    x = cs[-1]
+                    b, a = x.get("yes_bid", {}).get("close_dollars"), x.get("yes_ask", {}).get("close_dollars")
+                    vol = sum(float(y.get("volume_fp") or 0) for y in cs)
+                    q[tk] = (float(b) if b else np.nan, float(a) if a else np.nan, vol)
+            for m in mm:
+                b, a, v = q.get(m["ticker"], (np.nan, np.nan, 0.0))
+                rows.append(dict(series=series, event=ev, ticker=m["ticker"], sub=m.get("yes_sub_title"),
+                                 title=m.get("title"), strike=m.get("floor_strike"), result=m.get("result"),
+                                 volume=float(m.get("volume_fp") or 0), pre_volume=v, bid=b, ask=a,
+                                 cutoff=cut, close=ts(m["close_time"])))
+            if i % 200 == 0:
+                print(f"  {series} {i}/{len(by_ev)} events", flush=True)
+        pd.DataFrame(rows).to_parquet(ROOT / f"data/{series}.parquet")
+        print(series, "saved", len(rows), flush=True)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
