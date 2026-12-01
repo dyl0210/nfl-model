@@ -29,15 +29,41 @@ STN = {k: v[3:] for k, v in json.load(open(ROOT.parent / "eda/data/wx_stations.j
 RUN_H = 18
 
 
-def forecasts(run_h=RUN_H):
-    n = pd.read_parquet(ROOT / "data/nbs.parquet")
+LST = {"ATL": -5, "AUS": -6, "BOS": -5, "DCA": -5, "DEN": -7, "DFW": -6, "EWR": -5, "HOU": -6, "LAS": -8, "LAX": -8,
+       "MDW": -6, "MIA": -5, "MSP": -6, "MSY": -6, "NYC": -5, "OKC": -6, "PHL": -5, "PHX": -7, "SAN": -8, "SAT": -6,
+       "SDF": -5, "SEA": -8, "SFO": -8, "TTN": -5}
+
+
+def window_extremes(n):
+    """Per (station, runtime, local date): max/min of the forecast hourly temps inside the CLI day
+    (midnight-midnight local STANDARD time), which txn alone misses on frontal days."""
+    n = n.copy()
+    n["local"] = n.ftime + pd.to_timedelta(n.station.map(LST), unit="h")
+    n["date"] = n.local.dt.normalize()
+    return n.groupby(["station", "runtime", "date"]).tmp.agg(wmax="max", wmin="min", wn="size").reset_index()
+
+
+def forecasts(run_h=RUN_H, n=None):
+    if n is None:
+        n = pd.read_parquet(ROOT / "data/nbs.parquet")
+    n = n.copy()
     n["runtime"] = pd.to_datetime(n.runtime); n["ftime"] = pd.to_datetime(n.ftime)
+    n = n[n.runtime.dt.hour == run_h]
+    w = window_extremes(n)
     out = []
     for kind, fh, off in (("high", 0, 1), ("low", 12, 0)):
-        x = n[(n.runtime.dt.hour == run_h) & (n.ftime.dt.hour == fh)].copy()
+        x = n[(n.ftime.dt.hour == fh) & n.txn.notna()].copy()
         x["date"] = x.ftime.dt.normalize() - pd.Timedelta(days=off)
         x["lead"] = (x.date - x.runtime.dt.normalize()).dt.days
-        out.append(x.assign(kind=kind)[["station", "date", "kind", "lead", "txn", "xnd", "runtime"]])
+        x = x.merge(w, on=["station", "runtime", "date"], how="left")
+        if kind == "high":
+            x["gap"] = (x.wmax - x.txn).clip(lower=0).fillna(0)
+            x["txn"] = x.txn + x.gap
+        else:
+            x["gap"] = (x.txn - x.wmin).clip(lower=0).fillna(0)
+            x["txn"] = x.txn - x.gap
+        x["frontal"] = (x.gap >= 2).astype(int)
+        out.append(x.assign(kind=kind)[["station", "date", "kind", "lead", "txn", "xnd", "gap", "frontal", "runtime"]])
     return pd.concat(out)
 
 
@@ -45,12 +71,14 @@ def calib(c, f, before):
     """Per station/kind bias and error scale from days before `before` (lead 1), shrunk to pooled."""
     m = f[(f.lead == 1) & (f.date < before)].merge(c, on=["station", "date"])
     m["err"] = np.where(m.kind == "high", m.high, m.low) - m.txn
-    g = m.groupby(["station", "kind"]).err.agg(["mean", "std", "count"]).reset_index()
-    pooled = m.groupby("kind").err.agg(["mean", "std"])
+    g = m.groupby(["station", "kind", "frontal"]).err.agg(["mean", "std", "count"]).reset_index()
+    pooled = m.groupby(["kind", "frontal"]).err.agg(["mean", "std"])
     k = 15
-    g["bias"] = (g["mean"] * g["count"] + pooled.loc[g.kind, "mean"].values * k) / (g["count"] + k)
-    g["sd"] = np.sqrt((g["std"] ** 2 * g["count"] + pooled.loc[g.kind, "std"].values ** 2 * k) / (g["count"] + k))
-    return g[["station", "kind", "bias", "sd"]]
+    pm = pooled.loc[list(zip(g.kind, g.frontal)), "mean"].values
+    ps = pooled.loc[list(zip(g.kind, g.frontal)), "std"].values
+    g["bias"] = (g["mean"].fillna(0) * g["count"] + pm * k) / (g["count"] + k)
+    g["sd"] = np.sqrt((g["std"].fillna(0) ** 2 * g["count"] + ps ** 2 * k) / (g["count"] + k))
+    return g[["station", "kind", "frontal", "bias", "sd"]]
 
 
 def bracket_prob(mu, sd, df, lo, hi):
@@ -87,7 +115,7 @@ def kalshi():
 
 
 def attach(d, f, cal, df):
-    m = d.merge(f[f.lead == 1], on=["station", "date", "kind"]).merge(cal, on=["station", "kind"])
+    m = d.merge(f[f.lead == 1], on=["station", "date", "kind"]).merge(cal, on=["station", "kind", "frontal"])
     m["model"] = [bracket_prob(r.txn + r.bias, r.sd, df, *bounds(r)) for r in m.itertuples()]
     return m
 

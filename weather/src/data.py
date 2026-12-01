@@ -43,7 +43,7 @@ def main():
                     d = pd.read_csv(io.StringIO(t))
                     keep = [c for c in ("runtime", "ftime", "txn", "xnd", "n_x", "tmp") if c in d.columns]
                     d = d[keep]
-                    d = d[d[[c for c in ("txn", "n_x") if c in d.columns][0]].notna()]
+                    d = d[pd.to_datetime(d.runtime).dt.hour.isin([12, 18])]      # keep hourly temps too (midnight-midnight window)
                     out.append(d.assign(station=s))
                 time.sleep(0.5)
         for yr in (2026,):
