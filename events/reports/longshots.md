@@ -105,15 +105,3 @@
 | coach     |     15 |        3 |     0.9333 | -0.0477 |            -0.8326 |
 | next_team |     49 |       10 |     0.9796 | -0.0076 |            -0.6652 |
 | trade     |     28 |        1 |     1      |  0.027  |             0.7365 |
-
-## Maker side: SELL YES at the ask (post a NO bid at 1 - yes_ask and get filled)
-Taker NO (paying 1 - yes_bid) is ~break-even because YES bids on long shots are usually 0-1c. The overpricing
-sits in the ASK, so it can only be captured by resting orders that long-shot buyers hit.
-Result (maker fee 0.0175*P*(1-P) included; 95% CI bootstraps whole events):
-- 1 day before, YES <= 10c: 144 fills / 21 events, ROI +3.4% [+2.2%, +4.5%]
-- 3 days before, YES <= 10c: 301 fills / 27 events, ROI +3.1% [+1.9%, +4.4%]
-- 7 days before, YES <= 10c: 186 fills / 21 events, ROI +2.5% [+0.2%, +4.5%]
-- 14 days before: +1.8% [-0.3%, +4.2%]
-CAVEATS: assumes every resting order fills at the ask; in reality fills skew toward informed buyers (news,
-insiders) -> adverse selection would lower this. Two months of data, ~20-30 events. Tail risk: one long shot hitting
-costs ~96c per contract, i.e. ~30 wins.
