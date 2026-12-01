@@ -1,6 +1,7 @@
 stat,player,now,model,bid,ask,spread,edge_yes,edge_no,vol,in_model,best,edge
 SPG,Dyson Daniels,3.0,0.898,0.65,0.69,0.04,0.193,-0.264,5125,True,YES,0.193
 APG,Josh Giddey,9.2,0.326,0.06,0.16,0.1,0.156,-0.27,4592,True,YES,0.156
+3PM,Luka Dončić,4.5,0.747,0.43,0.59,0.16,0.14,-0.334,9305,True,YES,0.14
 BPG,Walker Kessler,2.0,0.002,0.08,0.11,0.03,-0.115,0.073,1725,True,NO,0.073
 PPG,Shai Gilgeous-Alexander,32.0,0.191,0.08,0.12,0.04,0.063,-0.116,5756,True,YES,0.063
 APG,Trae Young,8.8,0.015,0.08,0.26,0.18,-0.258,0.059,7470,True,NO,0.059
@@ -9,9 +10,8 @@ BPG,Victor Wembanyama,3.9,0.929,0.83,0.87,0.04,0.051,-0.109,6833,True,YES,0.051
 SPG,Matisse Thybulle,2.2,0.001,0.04,0.18,0.14,-0.189,0.036,3380,True,NO,0.036
 APG,Tyrese Haliburton,9.5,0.0,0.03,0.16,0.13,-0.17,0.028,11375,True,NO,0.028
 RPG,Domantas Sabonis,13.3,0.095,0.13,0.26,0.13,-0.179,0.027,7753,True,NO,0.027
-APG,LeBron James,6.8,0.0,0.02,0.06,0.04,-0.064,0.018,7550,True,NO,0.018
+APG,LeBron James,6.8,0.0,0.02,0.05,0.03,-0.053,0.018,7550,True,NO,0.018
 RPG,Isaiah Hartenstein,11.0,0.026,0.0,0.01,0.01,0.015,,321,True,YES,0.015
-3PM,Luka Dončić,4.5,0.747,0.42,0.72,0.3,0.013,-0.344,9305,True,YES,0.013
 RPG,Rudy Gobert,10.2,0.0,0.01,0.02,0.01,-0.021,0.009,1978,True,NO,0.009
 RPG,Zach Edey,7.0,0.0,0.01,0.02,0.01,-0.021,0.009,1045,True,NO,0.009
 SPG,Kris Dunn,1.8,0.0,0.01,0.1,0.09,-0.106,0.009,878,True,NO,0.009
@@ -21,7 +21,7 @@ RPG,Jalen Duren,7.5,0.0,0.01,0.02,0.01,-0.021,0.009,463,True,NO,0.009
 PPG,Anthony Edwards,33.2,0.0,0.01,0.08,0.07,-0.085,0.009,14187,True,NO,0.009
 APG,Jalen Johnson,6.7,0.001,0.01,0.02,0.01,-0.02,0.008,1027,True,NO,0.008
 RPG,Ivica Zubac,10.0,0.002,0.01,0.02,0.01,-0.019,0.007,1771,True,NO,0.007
-APG,Cade Cunningham,8.3,0.101,0.03,0.09,0.06,0.006,-0.073,4484,True,YES,0.006
+APG,Cade Cunningham,8.3,0.101,0.01,0.09,0.08,0.006,-0.092,4484,True,YES,0.006
 RPG,Walker Kessler,11.2,0.003,0.01,0.04,0.03,-0.04,0.006,840,True,NO,0.006
 APG,Luka Dončić,7.7,0.015,0.02,0.05,0.03,-0.038,0.003,913,True,NO,0.003
 SPG,Paul George,2.1,0.012,0.01,0.31,0.3,-0.313,-0.003,3209,True,NO,-0.003
@@ -97,7 +97,7 @@ APG,Nikola Jokić,8.8,0.384,0.29,0.38,0.09,-0.012,-0.109,6822,True,YES,-0.012
 RPG,Donovan Clingan,11.2,0.041,0.02,0.05,0.03,-0.012,-0.022,2177,True,YES,-0.012
 3PM,Jamal Murray,3.1,0.008,0.0,0.02,0.02,-0.014,,1329,True,YES,-0.014
 3PM,Grayson Allen,3.3,0.004,0.0,0.02,0.02,-0.017,,93,True,YES,-0.017
-PPG,Victor Wembanyama,30.8,0.036,0.02,0.27,0.25,-0.248,-0.017,3841,True,NO,-0.017
+PPG,Victor Wembanyama,30.8,0.036,0.02,0.26,0.24,-0.238,-0.017,3841,True,NO,-0.017
 BPG,Donovan Clingan,2.2,0.047,0.01,0.06,0.05,-0.017,-0.037,569,True,YES,-0.017
 SPG,Anthony Black,1.7,0.004,0.0,0.02,0.02,-0.017,,0,True,YES,-0.017
 PPG,Luka Dončić,35.8,0.764,0.76,0.82,0.06,-0.067,-0.017,12504,True,NO,-0.017
@@ -299,13 +299,13 @@ RPG,Karl-Anthony Towns,13.3,0.481,0.3,0.51,0.21,-0.047,-0.196,4695,True,YES,-0.0
 RPG,Giannis Antetokounmpo,13.1,0.171,0.13,0.35,0.22,-0.195,-0.049,2874,True,NO,-0.049
 PPG,Giannis Antetokounmpo,28.5,0.007,0.0,0.06,0.06,-0.057,,3486,True,YES,-0.057
 3PM,Duncan Robinson,3.8,0.016,0.0,0.07,0.07,-0.058,,1543,True,YES,-0.058
-3PM,LaMelo Ball,3.3,0.071,0.01,0.47,0.46,-0.416,-0.062,2768,True,NO,-0.062
+3PM,LaMelo Ball,3.3,0.071,0.01,0.48,0.47,-0.426,-0.062,2768,True,NO,-0.062
 SPG,Dejounte Murray,1.6,0.0,0.0,0.06,0.06,-0.064,,1282,True,YES,-0.064
 3PM,Michael Porter Jr.,3.2,0.01,0.0,0.08,0.08,-0.075,,1654,True,YES,-0.075
 SPG,Collin Gillespie,1.5,0.0,0.0,0.09,0.09,-0.096,,1129,True,YES,-0.096
 3PM,Damian Lillard,3.1,0.0,0.0,0.09,0.09,-0.096,,2926,True,YES,-0.096
 SPG,Jalen Suggs,1.5,0.002,0.0,0.11,0.11,-0.115,,34,True,YES,-0.115
-RPG,Victor Wembanyama,12.6,0.157,0.02,0.37,0.35,-0.23,-0.138,6588,True,NO,-0.138
+RPG,Victor Wembanyama,12.6,0.157,0.04,0.37,0.33,-0.23,-0.119,6588,True,NO,-0.119
 3PM,Klay Thompson,3.7,0.076,0.0,0.24,0.24,-0.177,,2667,True,YES,-0.177
 RPG,Nikola Jokić,11.1,0.02,0.0,0.22,0.22,-0.213,,5001,True,YES,-0.213
 SPG,Cason Wallace,2.3,0.0,0.0,0.21,0.21,-0.222,,4463,True,YES,-0.222
