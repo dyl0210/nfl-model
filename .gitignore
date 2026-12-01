@@ -23,3 +23,4 @@ weather/data/*.parquet
 nba/bot/STOP
 alerts/state.json
 nhl/data/raw/
+nhl/data/raw_box/
