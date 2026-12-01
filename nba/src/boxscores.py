@@ -41,15 +41,17 @@ def main():
                                      dnp=True, starter=a.get("starter", False)))
                     continue
                 v = dict(zip(keys, a["stats"]))
-                def num(k):
+                def num(k, part=0):
                     try:
-                        return float(str(v.get(k, "0")).split("-")[0])
-                    except ValueError:
+                        return float(str(v.get(k, "0")).replace("+", "").split("-")[part])
+                    except (ValueError, IndexError):
                         return 0.0
                 rows.append(dict(game=g.id, date=g.date, team=team, player=a["athlete"]["displayName"],
                                  min=num("minutes"), pts=num("points"), reb=num("rebounds"), ast=num("assists"),
                                  stl=num("steals"), blk=num("blocks"),
                                  tpm=num("threePointFieldGoalsMade-threePointFieldGoalsAttempted"),
+                                 fga=num("fieldGoalsMade-fieldGoalsAttempted", 1), fta=num("freeThrowsMade-freeThrowsAttempted", 1),
+                                 oreb=num("offensiveRebounds"), tov=num("turnovers"), pf=num("fouls"),
                                  dnp=False, starter=a.get("starter", False)))
     d = pd.DataFrame(rows)
     d.to_parquet(ROOT / "data/box.parquet")
