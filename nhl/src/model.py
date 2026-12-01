@@ -25,6 +25,9 @@ from scipy.optimize import minimize
 from scipy.stats import poisson
 from sklearn.linear_model import LogisticRegression
 
+sys.path.insert(0, str(Path(__file__).parent))
+EXTRA = ["missing_xg", "travel", "tz", "density", "gk_load"]      # ablation switches; betas fitted when switched on
+
 ROOT = Path(__file__).resolve().parents[1]
 TYPES = ["wrist", "snap", "slap", "backhand", "tip-in", "deflected", "wrap-around", "poke", "bat", "between-legs", "cradle"]
 
@@ -153,12 +156,36 @@ def build(params):
     rmap = alld.set_index(["game", "team"]).rest
     g["h_rest"] = [rmap.get((x, t_), 5) for x, t_ in zip(g.game, g.home)]
     g["a_rest"] = [rmap.get((x, t_), 5) for x, t_ in zip(g.game, g.away)]
+    # extra features (travel, time zones, density, goalie workload, lineup missing-xG, close-score xG)
+    import extras
+    sf = extras.schedule_feats(games)
+    if (ROOT / "data/player_games.parquet").exists():
+        lf = extras.lineup_feats(games, s, pd.read_parquet(ROOT / "data/player_games.parquet"))
+        sf = sf.merge(lf, on=["game", "team"], how="left")
+    else:
+        sf["missing_xg"] = 0.0
+    sf = sf.fillna(0.0).set_index(["game", "team"])
+    for side, team in (("h", "home"), ("a", "away")):
+        for c in ["travel_km", "tz_shift", "g4", "g7", "gk_starts7", "missing_xg"]:
+            g[f"{side}_{c}"] = [sf[c].get((x, t_), 0.0) for x, t_ in zip(g.game, g[team])]
     g["reg_tie"] = (g.last_period != "REG").astype(int)
     g["home_win"] = (g.home_goals > g.away_goals).astype(int)
     return g, s
 
 
-def lambdas(g, th):
+def extra_mult(g, side, other, betas):
+    """Multiplicative adjustment to `side`'s expected goals from both teams' situational features."""
+    m = np.ones(len(g))
+    b = dict(betas)
+    if "missing_xg" in b: m *= np.exp(-b["missing_xg"] * g[f"{side}_missing_xg"].values)        # own scorers out
+    if "travel" in b:     m *= np.exp(-b["travel"] * g[f"{side}_travel_km"].values / 1000)        # own travel
+    if "tz" in b:         m *= np.exp(-b["tz"] * np.abs(g[f"{side}_tz_shift"].values))
+    if "density" in b:    m *= np.exp(-b["density"] * (g[f"{side}_g4"].values >= 2))              # 3 in 4 nights
+    if "gk_load" in b:    m *= np.exp(b["gk_load"] * (g[f"{other}_gk_starts7"].values >= 3))       # tired opposing goalie
+    return m
+
+
+def lambdas(g, th, betas=()):
     c, hi, b2b, gw, ppw = th
     lg_ev = (g.h_r_ev_xgf + g.a_r_ev_xgf).mean() / 2
     ev_h = g.h_r_ev_xgf * g.a_r_ev_xga / lg_ev; ev_a = g.a_r_ev_xgf * g.h_r_ev_xga / lg_ev
@@ -170,11 +197,12 @@ def lambdas(g, th):
     pp_h = ppw * ppo_h * pp_eff_h * pk_a / lg_eff; pp_a = ppw * ppo_a * pp_eff_a * pk_h / lg_eff
     lh = c * hi * (ev_h + pp_h) * (1 - gw * g.a_gk * 10) * np.where(g.h_rest <= 1, b2b, 1.0)
     la = c / hi * (ev_a + pp_a) * (1 - gw * g.h_gk * 10) * np.where(g.a_rest <= 1, b2b, 1.0)
-    return np.clip(lh, 0.5, 8).values, np.clip(la, 0.5, 8).values
+    lh = lh * extra_mult(g, "h", "a", betas); la = la * extra_mult(g, "a", "h", betas)
+    return np.clip(np.asarray(lh), 0.5, 8), np.clip(np.asarray(la), 0.5, 8)
 
 
-def nll(th, g):
-    lh, la = lambdas(g, th[:5])
+def nll(th, g, active=()):
+    lh, la = lambdas(g, th[:5], list(zip(active, th[7:])))
     tie_infl, ot_home = th[5], th[6]
     p_home, p_tie, joint = outcome_probs(lh, la, tie_infl, ot_home)
     rh, ra = g.reg_home.clip(upper=14).values.astype(int), g.reg_away.clip(upper=14).values.astype(int)
@@ -227,5 +255,82 @@ def fit():
     print("\n".join(md))
 
 
+def kalshi():
+    """Evaluation only: model vs Kalshi's pre-game NHL moneyline (KXNHLGAME) and totals (KXNHLTOTAL) quotes."""
+    import sys as _s
+    _s.path.insert(0, str(ROOT.parent / "src")); import probs
+    g = pd.read_parquet(ROOT / "data/predictions.parquet")
+    g["day"] = pd.to_datetime(g.date).dt.strftime("%y%b%d").str.upper()
+    k = pd.read_parquet(ROOT.parent / "eda/data/KXNHLGAME.parquet")
+    k = k[k.result.isin(["yes", "no"]) & (k.bid > 0) & (k.ask < 1) & (k.ask - k.bid <= 0.05)].copy()
+    k["code"] = k.event.str.split("-").str[1]; k["team"] = k.ticker.str.split("-").str[-1]
+    fix = {"LA": "LAK", "NJ": "NJD", "SJ": "SJS", "TB": "TBL"}
+    k["team"] = k.team.replace(fix)
+    rows = []
+    for r in k.itertuples():
+        day, rest = r.code[:7], r.code[7:]
+        z = g[(g.day == day) & ((g.home == r.team) | (g.away == r.team))]
+        z = z[[(rest.replace(a, "").replace(h, "") == "") or (a in rest or h in rest) for a, h in zip(z.away, z.home)]]
+        if z.empty:
+            continue
+        x = z.iloc[0]
+        pm = x.p_home if x.home == r.team else 1 - x.p_home
+        rows.append(dict(game=x.game, season=x.season, team=r.team, model=pm, bid=r.bid, ask=r.ask, mid=(r.bid + r.ask) / 2,
+                         won=float(r.result == "yes")))
+    d = pd.DataFrame(rows).drop_duplicates(["game", "team"])
+    ll = lambda p, y: float(-np.mean(y * np.log(np.clip(p, .01, .99)) + (1 - y) * np.log(1 - np.clip(p, .01, .99))))
+    md = [f"# NHL model vs Kalshi moneylines ({len(d)} team-sides, {d.game.nunique()} games)", "",
+          f"log-loss: Kalshi mid {ll(d.mid, d.won):.4f} | model {ll(d.model, d.won):.4f}", ""]
+    from sklearn.linear_model import LogisticRegression as LR
+    lg = lambda q: np.log(np.clip(q, .01, .99) / (1 - np.clip(q, .01, .99)))
+    half = d.game.median()
+    a, b = d[d.game < half], d[d.game >= half]
+    m = LR().fit(np.column_stack([lg(a.mid), lg(a.model)]), a.won)
+    md += [f"blend weights [Kalshi, model] fit on first half: {np.round(m.coef_[0], 3).tolist()}; second-half log-loss "
+           f"blend {ll(m.predict_proba(np.column_stack([lg(b.mid), lg(b.model)]))[:, 1], b.won):.4f} vs Kalshi {ll(b.mid, b.won):.4f}", ""]
+    out = []
+    for thr in (0.02, 0.04, 0.06):
+        for nm, z in (("1st half", a), ("2nd half", b)):
+            bets = []
+            for r in z.itertuples():
+                c = r.ask + float(probs.kalshi_fee(r.ask))
+                if r.model - c >= thr:
+                    bets.append((c, r.won - c))
+            if bets:
+                bb = np.array(bets); out.append(dict(thr=thr, half=nm, bets=len(bb), roi=bb[:, 1].sum() / bb[:, 0].sum()))
+    md += ["Buy the side the model likes at the ask (fee incl.):", pd.DataFrame(out).round(3).to_markdown(index=False)]
+    (ROOT / "reports/vs_kalshi.md").write_text("\n".join(md))
+    print("\n".join(md))
+
+
+def ablate():
+    """Base model vs base + each extra feature: fit on 2024-25, score regulation-score NLL on HOLD (2025-26+)."""
+    pr = json.load(open(ROOT / "data/model_params.json"))
+    g, s = build(pr["params"])
+    g = g.dropna(subset=["h_r_ev_xgf", "a_r_ev_xgf"])
+    tr, ho = g[g.season == 20242025], g[g.season >= 20252026]
+    th0 = np.array(pr["theta"])
+    bnds = [(0.6, 1.6), (0.95, 1.15), (0.85, 1.05), (0.0, 3.0), (0.0, 2.0), (1.0, 1.6), (0.4, 0.6)]
+    rows, active = [], []
+    base = minimize(nll, th0, args=(tr, ()), bounds=bnds, method="L-BFGS-B")
+    cur_hold = nll(base.x, ho, ())
+    rows.append(dict(step="base", train=base.fun, hold=cur_hold, kept=True))
+    best_x = base.x
+    for f in EXTRA:
+        act = active + [f]
+        x0 = np.r_[best_x[:7], [0.05] * len(act)]
+        r = minimize(nll, x0, args=(tr, tuple(act)), bounds=bnds + [(-1, 2)] * len(act), method="L-BFGS-B")
+        h = nll(r.x, ho, tuple(act))
+        keep = r.fun < rows[-1]["train"] - 1e-4                # decided on TRAIN improvement only
+        rows.append(dict(step=f"+{f}", train=r.fun, hold=h, kept=keep, beta=round(float(r.x[-1]), 3)))
+        if keep:
+            active, best_x = act, r.x
+    out = pd.DataFrame(rows)
+    (ROOT / "reports/ablation.md").write_text("# NHL extra-feature ablation (fit 2024-25, HOLD = 2025-26+; NLL of regulation score)\n\n"
+                                              + out.round(5).to_markdown(index=False))
+    json.dump(dict(pr, active=active, theta_full=best_x.tolist()), open(ROOT / "data/model_params.json", "w"))
+    print(out.round(5).to_string(index=False))
+
+
 if __name__ == "__main__":
-    {"fit": fit}[sys.argv[1]]()
+    {"fit": fit, "ablate": ablate, "kalshi": kalshi}[sys.argv[1]]()
