@@ -303,6 +303,56 @@ def kalshi():
     print("\n".join(md))
 
 
+NAMES = {"Anaheim Ducks": "ANA", "Boston Bruins": "BOS", "Buffalo Sabres": "BUF", "Calgary Flames": "CGY",
+         "Carolina Hurricanes": "CAR", "Chicago Blackhawks": "CHI", "Colorado Avalanche": "COL", "Columbus Blue Jackets": "CBJ",
+         "Dallas Stars": "DAL", "Detroit Red Wings": "DET", "Edmonton Oilers": "EDM", "Florida Panthers": "FLA",
+         "Los Angeles Kings": "LAK", "Minnesota Wild": "MIN", "Montréal Canadiens": "MTL", "Montreal Canadiens": "MTL",
+         "Nashville Predators": "NSH", "New Jersey Devils": "NJD", "New York Islanders": "NYI", "New York Rangers": "NYR",
+         "Ottawa Senators": "OTT", "Philadelphia Flyers": "PHI", "Pittsburgh Penguins": "PIT", "San Jose Sharks": "SJS",
+         "Seattle Kraken": "SEA", "St Louis Blues": "STL", "St. Louis Blues": "STL", "Tampa Bay Lightning": "TBL",
+         "Toronto Maple Leafs": "TOR", "Utah Hockey Club": "UTA", "Utah Mammoth": "UTA", "Vancouver Canucks": "VAN",
+         "Vegas Golden Knights": "VGK", "Washington Capitals": "WSH", "Winnipeg Jets": "WPG", "Arizona Coyotes": "ARI"}
+
+
+def pinnacle():
+    """Model vs Pinnacle pre-game moneylines (no-vig), 2024-25 (fit season) and 2025-26 (HOLD).
+    Betting: back the side whose model prob exceeds the Pinnacle implied prob (with vig) by thr, at Pinnacle odds."""
+    g = pd.read_parquet(ROOT / "data/predictions.parquet")
+    p = pd.read_parquet(ROOT / "data/pinnacle_ml.parquet")
+    p["home"], p["away"] = p.home.map(NAMES), p.away.map(NAMES)
+    p["date"] = pd.to_datetime(p.commence).dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
+    m = g.merge(p, on=["date", "home", "away"], how="inner", suffixes=("", "_pin"))
+    ll = lambda q, y: float(-np.mean(y * np.log(np.clip(q, .01, .99)) + (1 - y) * np.log(1 - np.clip(q, .01, .99))))
+    dec = lambda o: 1 + (o / 100 if o > 0 else 100 / -o)
+    md = [f"# NHL model vs Pinnacle closing-ish moneylines ({len(m)} games matched)", ""]
+    from sklearn.linear_model import LogisticRegression as LR
+    lg = lambda q: np.log(np.clip(q, .01, .99) / (1 - np.clip(q, .01, .99)))
+    fitp, hold = m[m.season == 20242025], m[m.season >= 20252026]
+    rows = [dict(season=n, games=len(z), pinnacle=ll(z.p_home_pin, z.home_win), model=ll(z.p_home, z.home_win))
+            for n, z in (("2024-25 (fit)", fitp), ("2025-26+ (HOLD)", hold)) if len(z)]
+    md += ["## Log-loss (lower = better)", pd.DataFrame(rows).round(4).to_markdown(index=False), ""]
+    if len(fitp) > 50 and len(hold) > 50:
+        lr = LR().fit(np.column_stack([lg(fitp.p_home_pin), lg(fitp.p_home)]), fitp.home_win)
+        hb = lr.predict_proba(np.column_stack([lg(hold.p_home_pin), lg(hold.p_home)]))[:, 1]
+        md += [f"Blend weights [Pinnacle, model] fit on 2024-25: {np.round(lr.coef_[0], 3).tolist()}; HOLD blend "
+               f"{ll(hb, hold.home_win):.4f} vs Pinnacle {ll(hold.p_home_pin, hold.home_win):.4f}", ""]
+    out = []
+    for thr in (0.02, 0.04, 0.06):
+        for n, z in (("2024-25 (fit)", fitp), ("2025-26+ (HOLD)", hold)):
+            pnl = []
+            for r in z.itertuples():
+                for pm, odds, won in ((r.p_home, r.home_ml, r.home_win), (1 - r.p_home, r.away_ml, 1 - r.home_win)):
+                    if pm - 1 / dec(odds) >= thr:
+                        pnl.append((dec(odds) - 1) if won else -1.0)
+            if pnl:
+                a = np.array(pnl)
+                out.append(dict(thr=thr, period=n, bets=len(a), win=float((a > 0).mean()), roi=float(a.mean()),
+                                ci95=f"[{a.mean() - 1.96 * a.std() / np.sqrt(len(a)):+.3f}, {a.mean() + 1.96 * a.std() / np.sqrt(len(a)):+.3f}]"))
+    md += ["## Betting at Pinnacle's own prices when model prob - implied prob >= thr", pd.DataFrame(out).round(3).to_markdown(index=False)]
+    (ROOT / "reports/vs_pinnacle.md").write_text("\n".join(md))
+    print("\n".join(md))
+
+
 def ablate():
     """Base model vs base + each extra feature: fit on 2024-25, score regulation-score NLL on HOLD (2025-26+)."""
     pr = json.load(open(ROOT / "data/model_params.json"))
@@ -333,4 +383,4 @@ def ablate():
 
 
 if __name__ == "__main__":
-    {"fit": fit, "ablate": ablate, "kalshi": kalshi}[sys.argv[1]]()
+    {"fit": fit, "ablate": ablate, "kalshi": kalshi, "pinnacle": pinnacle}[sys.argv[1]]()
