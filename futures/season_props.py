@@ -32,6 +32,10 @@ API = "https://api.elections.kalshi.com/trade-api/v2"
 SERIES = {"KXNFLSEASONRSHYDS": "rushing_yards", "KXNFLSEASONRECYDS": "receiving_yards", "KXNFLSEASONPASSYDS": "passing_yards",
           "KXNFLSEASONRSHTD": "rushing_tds", "KXNFLSEASONRECTD": "receiving_tds", "KXNFLSEASONPASSTDS": "passing_tds"}
 NSIM, HAZ, ROLE_SD = 20000, 0.06, 0.15
+# volume x efficiency decomposition; efficiency (per carry/target/attempt) shrunk toward the position average with
+# K pseudo-opportunities. K tuned on 2026 weeks 1-7 -> 8-12 per-game RMSE (receiving TDs: 0.32 -> 0.25).
+SHRINK = {"rushing_yards": ("carries", 50), "receiving_yards": ("targets", 20), "passing_yards": ("attempts", 0),
+          "rushing_tds": ("carries", 100), "receiving_tds": ("targets", 300), "passing_tds": ("attempts", 150)}
 
 
 def nm(s):
@@ -100,7 +104,14 @@ def main(stats_path, games_path):
         if len(log) < 3:
             continue
         w = 0.5 ** ((len(log) - 1 - np.arange(len(log))) / 4)
-        mu = 0.5 * np.sum(w * log) / w.sum() + 0.5 * log.mean()
+        vcol, K = SHRINK[stat]
+        vol = p[vcol].fillna(0).values.astype(float)
+        vol_pg = 0.5 * np.sum(w * vol) / w.sum() + 0.5 * vol.mean()      # recent-weighted usage
+        pos = p.position.iloc[-1]
+        peer = st[st.position == pos]
+        prior_eff = peer[stat].sum() / max(peer[vcol].sum(), 1)
+        eff = (log.sum() + K * prior_eff) / (vol.sum() + K) if vol.sum() + K > 0 else prior_eff
+        mu = vol_pg * eff
         tot = np.full(NSIM, so_far)
         role = np.exp(rng.normal(-ROLE_SD ** 2 / 2, ROLE_SD, NSIM))
         avail = np.ones((NSIM, n_left), bool)
