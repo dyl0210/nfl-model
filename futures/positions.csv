@@ -4,3 +4,4 @@ logged_at,market,side,entry_price_assumed,fair_at_entry,edge_at_entry,note
 2026-12-01T03:30Z,KXNFLWINS-27LV-8 (Raiders 8+ wins),NO,0.50,0.64,0.081,user-reported real position; entry = board price at the time
 2026-12-01T03:45Z,KXNFLWINS-27SF-15 (49ers 15+ wins),NO,0.50,0.62,0.065,user-reported real position; entry = board price at the time
 2026-12-01T19:00Z,KXNFLWINS-27NO-6 (Saints 6+ wins),NO,0.564,0.72,0.15,user-reported real position after Shough injury news; fair assumes Rattler starts (-3 pts)
+2026-12-01T20:00Z,KXNFLWINS-27NO-6 (Saints 6+ wins),NO,0.56,0.73,0.15,user-reported real position: 2.5 units (~$250) after Rapoport: Shough out 6 weeks (Rattler starts rest of season)
