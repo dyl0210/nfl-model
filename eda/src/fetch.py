@@ -5,6 +5,7 @@ candlestick call per game (all markets in the event at once). Quote = last hourl
 before the cutoff:
   NBA:  cutoff = ESPN tip time - 30 min (nba/data/schedule.parquet), fallback close_time - 3.5h
   CBB:  cutoff = close_time - 3h   (close ~30 min after the final horn; validated earlier in ncaab/)
+  Weather (KXHIGH*/KXLOW*): cutoff = 22:00 UTC on the day before the measured date
 Raw event candles cached in eda/data/raw/<series>/<event>.json.
   python3 eda/src/fetch.py KXNBAPTS KXNBAREB ...     -> eda/data/<series>.parquet
 """
@@ -79,7 +80,11 @@ def main(series_list):
         for i, (ev, mm) in enumerate(by_ev.items()):
             close = max(ts(m["close_time"]) for m in mm)
             cut = close - int(3 * 3600)
-            if series.startswith("KXNBA"):
+            if series.startswith(("KXHIGH", "KXLOW")):
+                # weather: quote at 22:00 UTC the day BEFORE the measured day (5 PM ET; no observations yet)
+                d = dt.datetime.strptime(ev.split("-")[1], "%y%b%d").replace(tzinfo=dt.timezone.utc)
+                cut = int((d - dt.timedelta(hours=2)).timestamp())
+            elif series.startswith("KXNBA"):
                 cut = close - int(3.5 * 3600)
                 code = ev.split("-")[1]            # 26NOV30NOPSAC
                 day, teams = code[:7], code[7:]
@@ -104,6 +109,8 @@ def main(series_list):
             for m in mm:
                 b, a, v = q.get(m["ticker"], (np.nan, np.nan, 0.0))
                 rows.append(dict(series=series, event=ev, ticker=m["ticker"], sub=m.get("yes_sub_title"),
+                                 floor=m.get("floor_strike"), cap=m.get("cap_strike"), strike_type=m.get("strike_type"),
+                                 rules=(m.get("rules_primary") or "")[:200],
                                  title=m.get("title"), strike=m.get("floor_strike"), result=m.get("result"),
                                  volume=float(m.get("volume_fp") or 0), pre_volume=v, bid=b, ask=a,
                                  cutoff=cut, close=ts(m["close_time"])))
