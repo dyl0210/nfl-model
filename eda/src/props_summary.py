@@ -48,8 +48,13 @@ NHL = {"KXNHLGOAL": "goals", "KXNHLPTS": "points", "KXNHLAST": "assists", "KXNHL
        "KXNHLFIRSTGOAL": "first goal"}
 
 
+NFL = {"KXNFLRSHYDS": "rushing yards", "KXNFLRECYDS": "receiving yards", "KXNFLPASSYDS": "passing yards",
+       "KXNFLPASSTDS": "passing TDs", "KXNFLTD": "touchdowns", "KXNFLREC": "receptions", "KXNFLRRYDS": "rush+rec yards",
+       "KXNFLFIRSTTD": "first TD scorer"}
+
+
 def main(league="nba"):
-    series = NHL if league == "nhl" else SERIES
+    series = {"nhl": NHL, "nfl": NFL}.get(league, SERIES)
     rows, rung_rows, size_rows = [], [], []
     for s, name in series.items():
         if not (ROOT / f"data/{s}.parquet").exists():

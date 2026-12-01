@@ -5,6 +5,7 @@ candlestick call per game (all markets in the event at once). Quote = last hourl
 before the cutoff:
   NBA:  cutoff = ESPN tip time - 30 min (nba/data/schedule.parquet), fallback close_time - 3.5h
   CBB:  cutoff = close_time - 3h   (close ~30 min after the final horn; validated earlier in ncaab/)
+  NFL:  cutoff = kickoff - 30 min (nflverse schedule; fallback close - 4h)
   NHL:  cutoff = close_time - 3.5h (props/lines close at the final horn)
   Weather (KXHIGH*/KXLOW*): cutoff = 22:00 UTC on the day before the measured date
 Raw event candles cached in eda/data/raw/<series>/<event>.json.
@@ -65,8 +66,26 @@ def nba_tips():
     return {(r.d, r.away, r.home): int(r.date.timestamp()) for r in s.itertuples()}
 
 
+def nfl_kicks():
+    """{(date 'yyMONdd', 'AWYHOME' kalshi code string) -> kickoff ts} from nflverse schedule (ET)."""
+    f = Path("/tmp/nflverse_games.csv")
+    if not f.exists():
+        return {}
+    g = pd.read_csv(f, low_memory=False)
+    g = g[g.season >= 2025].dropna(subset=["gametime"])
+    k = {}
+    code = {"LA": "LAR", "JAX": "JAC"}
+    for r in g.itertuples():
+        kt = pd.Timestamp(f"{r.gameday} {r.gametime}").tz_localize("America/New_York")
+        day = kt.strftime("%y%b%d").upper()
+        for a, h in ((r.away_team, r.home_team), (code.get(r.away_team, r.away_team), code.get(r.home_team, r.home_team))):
+            k[(day, a + h)] = int(kt.timestamp())
+    return k
+
+
 def main(series_list):
     tips = nba_tips()
+    kicks = nfl_kicks()
     for series in series_list:
         raw = ROOT / "data/raw" / series
         raw.mkdir(parents=True, exist_ok=True)
@@ -85,6 +104,11 @@ def main(series_list):
                 # weather: quote at 22:00 UTC the day BEFORE the measured day (5 PM ET; no observations yet)
                 d = dt.datetime.strptime(ev.split("-")[1], "%y%b%d").replace(tzinfo=dt.timezone.utc)
                 cut = int((d - dt.timedelta(hours=2)).timestamp())
+            elif series.startswith("KXNFL"):
+                # NFL props/lines close at the final whistle (~3h after kickoff): use kickoff - 30 min
+                code = ev.split("-")[1]
+                cut = kicks.get((code[:7], code[7:]), None)
+                cut = cut - 1800 if cut else close - 4 * 3600
             elif series.startswith("KXNHL"):
                 # NHL markets close at the final horn (~2h50m after puck drop): close - 3.5h is always pre-game
                 cut = close - int(3.5 * 3600)
