@@ -120,7 +120,7 @@ def outcome_probs(lh, la, tie_infl, ot_home):
     ph, pa = poisson.pmf(n[:, None], lh[None, :]), poisson.pmf(n[:, None], la[None, :])
     joint = ph[:, None, :] * pa[None, :, :]                  # [h, a, game]
     diag = np.eye(len(n), dtype=bool)[:, :, None]
-    joint = np.where(diag, joint * tie_infl, joint)
+    joint = np.where(diag, joint * np.broadcast_to(np.asarray(tie_infl, float), joint.shape[2:])[None, None, :], joint)
     joint = joint / joint.sum((0, 1), keepdims=True)
     hw = np.tril(np.ones((len(n), len(n))), -1)[:, :, None]  # h > a
     p_h = (joint * hw).sum((0, 1)); p_t = (joint * diag).sum((0, 1))
@@ -169,6 +169,10 @@ def build(params):
         for c in ["travel_km", "tz_shift", "g4", "g7", "gk_starts7", "missing_xg"]:
             g[f"{side}_{c}"] = [sf[c].get((x, t_), 0.0) for x, t_ in zip(g.game, g[team])]
     g["reg_tie"] = (g.last_period != "REG").astype(int)
+    # rolling league environment from the PREVIOUS 1000 games only: home/away regulation-goal ratio and tie rate
+    hg, ag, tie = g.reg_home.astype(float), g.reg_away.astype(float), g.reg_tie.astype(float)
+    g["roll_home"] = (hg.shift().rolling(1000, min_periods=200).sum() / ag.shift().rolling(1000, min_periods=200).sum()).fillna(1.08)
+    g["roll_tie"] = tie.shift().rolling(1000, min_periods=200).mean().fillna(0.21)
     g["home_win"] = (g.home_goals > g.away_goals).astype(int)
     return g, s
 
@@ -195,15 +199,16 @@ def lambdas(g, th, betas=()):
     pk_h = g.h_r_pk_xga / g.h_r_pp_taken.clip(lower=0.5); pk_a = g.a_r_pk_xga / g.a_r_pp_taken.clip(lower=0.5)
     lg_eff = (pp_eff_h.mean() + pp_eff_a.mean()) / 2
     pp_h = ppw * ppo_h * pp_eff_h * pk_a / lg_eff; pp_a = ppw * ppo_a * pp_eff_a * pk_h / lg_eff
-    lh = c * hi * (ev_h + pp_h) * (1 - gw * g.a_gk * 10) * np.where(g.h_rest <= 1, b2b, 1.0)
-    la = c / hi * (ev_a + pp_a) * (1 - gw * g.h_gk * 10) * np.where(g.a_rest <= 1, b2b, 1.0)
+    hr = np.sqrt(g.roll_home.values)                       # rolling home-ice split; `hi` is a small fitted tweak
+    lh = c * hi * hr * (ev_h + pp_h) * (1 - gw * g.a_gk * 10) * np.where(g.h_rest <= 1, b2b, 1.0)
+    la = c / hi / hr * (ev_a + pp_a) * (1 - gw * g.h_gk * 10) * np.where(g.a_rest <= 1, b2b, 1.0)
     lh = lh * extra_mult(g, "h", "a", betas); la = la * extra_mult(g, "a", "h", betas)
     return np.clip(np.asarray(lh), 0.5, 8), np.clip(np.asarray(la), 0.5, 8)
 
 
 def nll(th, g, active=()):
     lh, la = lambdas(g, th[:5], list(zip(active, th[7:])))
-    tie_infl, ot_home = th[5], th[6]
+    tie_infl, ot_home = th[5] * (g.roll_tie.values / 0.21), th[6]
     p_home, p_tie, joint = outcome_probs(lh, la, tie_infl, ot_home)
     rh, ra = g.reg_home.clip(upper=14).values.astype(int), g.reg_away.clip(upper=14).values.astype(int)
     p_score = joint[rh, ra, np.arange(len(g))]
@@ -218,8 +223,8 @@ def fit():
             g, s = build(params)
             g = g.dropna(subset=["h_r_ev_xgf", "a_r_ev_xgf"])
             tr = g[g.season == 20242025]
-            th0 = np.array([1.0, 1.04, 0.97, 1.0, 1.0, 1.25, 0.52])
-            bnds = [(0.6, 1.6), (0.95, 1.15), (0.85, 1.05), (0.0, 3.0), (0.0, 2.0), (1.0, 1.6), (0.4, 0.6)]
+            th0 = np.array([1.0, 1.0, 0.97, 1.0, 1.0, 1.25, 0.52])
+            bnds = [(0.6, 1.6), (0.9, 1.1), (0.85, 1.05), (0.0, 3.0), (0.0, 2.0), (1.0, 1.6), (0.4, 0.6)]
             r = minimize(nll, th0, args=(tr,), bounds=bnds, method="L-BFGS-B")
             print(f"hl={hl} k={k}: train NLL {r.fun:.4f} params {np.round(r.x, 3).tolist()}", flush=True)
             if best is None or r.fun < best[0]:
@@ -235,7 +240,7 @@ def fit():
         r = minimize(nll, np.r_[th, [0.05] * len(active)], args=(tr, tuple(active)), bounds=bnds, method="L-BFGS-B")
         th = r.x
     lh, la = lambdas(g, th[:5], list(zip(active, th[7:])))
-    p_home, p_tie, joint = outcome_probs(lh, la, th[5], th[6])
+    p_home, p_tie, joint = outcome_probs(lh, la, th[5] * (g.roll_tie.values / 0.21), th[6])
     g["p_home"], g["p_tie"], g["exp_total"] = p_home, p_tie, lh + la
     ll = lambda p, y: float(-np.mean(y * np.log(np.clip(p, 1e-4, 1)) + (1 - y) * np.log(np.clip(1 - p, 1e-4, 1))))
     md = ["# NHL bottom-up model (no market data) — walk-forward", "",
