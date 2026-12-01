@@ -2,3 +2,4 @@ logged_at,market,side,entry_price_assumed,fair_at_entry,edge_at_entry,note
 2026-12-01T03:30Z,KXNFLWINS-27LA-11 (Rams 11+ wins),NO,0.59,0.71,0.091,user-reported real position; entry = board price at the time
 2026-12-01T03:30Z,KXNFLWINS-27NYJ-8 (Jets 8+ wins),NO,0.79,0.94,0.125,user-reported real position; entry = board price at the time
 2026-12-01T03:30Z,KXNFLWINS-27LV-8 (Raiders 8+ wins),NO,0.50,0.64,0.081,user-reported real position; entry = board price at the time
+2026-12-01T03:45Z,KXNFLWINS-27SF-15 (49ers 15+ wins),NO,0.50,0.62,0.065,user-reported real position; entry = board price at the time
