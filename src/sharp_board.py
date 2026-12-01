@@ -53,7 +53,11 @@ def pull(sport):
 
 def board(events):
     rows = []
+    now = datetime.now(timezone.utc)
     for ev in events:
+        # skip games that have started: Kalshi prices are then in-game, not comparable to pre-game sharp lines
+        if datetime.fromisoformat(ev["commence_time"].replace("Z", "+00:00")) <= now:
+            continue
         books = {b["key"]: {m["key"]: m["outcomes"] for m in b["markets"]} for b in ev["bookmakers"]}
         kal = books.get("kalshi")
         if not kal:
