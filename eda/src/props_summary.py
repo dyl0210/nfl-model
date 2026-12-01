@@ -44,9 +44,14 @@ def row(name, d):
     return out
 
 
-def main():
+NHL = {"KXNHLGOAL": "goals", "KXNHLPTS": "points", "KXNHLAST": "assists", "KXNHLSAVE": "goalie saves",
+       "KXNHLFIRSTGOAL": "first goal"}
+
+
+def main(league="nba"):
+    series = NHL if league == "nhl" else SERIES
     rows, rung_rows, size_rows = [], [], []
-    for s, name in SERIES.items():
+    for s, name in series.items():
         if not (ROOT / f"data/{s}.parquet").exists():
             continue
         d = load(s)
@@ -63,15 +68,15 @@ def main():
                 if m.sum() >= 100:
                     size_rows.append(row(f"{name} / {lab}", r[m]))
     pd.set_option("display.width", 250)
-    md = ["# NBA player props on Kalshi — which are least efficient?", "",
+    md = [f"# {league.upper()} player props on Kalshi — which are least efficient?", "",
           "Pre-game quotes (leak-safe, ~30 min before tip), spread <= 10c, Kalshi fees included. NO_maker assumes your "
           "resting NO bid at (1 - ask) gets filled — an upper bound, adverse selection not captured.", "",
           "## By market", pd.DataFrame(rows).round(3).to_markdown(index=False), "",
           "## By ladder position", pd.DataFrame(rung_rows).round(3).to_markdown(index=False), "",
           "## By price of the YES (over)", pd.DataFrame(size_rows).round(3).to_markdown(index=False), ""]
-    (ROOT / "reports/props_summary.md").write_text("\n".join(md))
+    (ROOT / f"reports/props_summary{'' if league == 'nba' else '_' + league}.md").write_text("\n".join(md))
     print("\n".join(md))
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:])

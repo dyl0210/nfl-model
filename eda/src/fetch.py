@@ -5,6 +5,7 @@ candlestick call per game (all markets in the event at once). Quote = last hourl
 before the cutoff:
   NBA:  cutoff = ESPN tip time - 30 min (nba/data/schedule.parquet), fallback close_time - 3.5h
   CBB:  cutoff = close_time - 3h   (close ~30 min after the final horn; validated earlier in ncaab/)
+  NHL:  cutoff = close_time - 3.5h (props/lines close at the final horn)
   Weather (KXHIGH*/KXLOW*): cutoff = 22:00 UTC on the day before the measured date
 Raw event candles cached in eda/data/raw/<series>/<event>.json.
   python3 eda/src/fetch.py KXNBAPTS KXNBAREB ...     -> eda/data/<series>.parquet
@@ -84,6 +85,9 @@ def main(series_list):
                 # weather: quote at 22:00 UTC the day BEFORE the measured day (5 PM ET; no observations yet)
                 d = dt.datetime.strptime(ev.split("-")[1], "%y%b%d").replace(tzinfo=dt.timezone.utc)
                 cut = int((d - dt.timedelta(hours=2)).timestamp())
+            elif series.startswith("KXNHL"):
+                # NHL markets close at the final horn (~2h50m after puck drop): close - 3.5h is always pre-game
+                cut = close - int(3.5 * 3600)
             elif series.startswith("KXNBA"):
                 cut = close - int(3.5 * 3600)
                 code = ev.split("-")[1]            # 26NOV30NOPSAC
