@@ -44,6 +44,19 @@ def tier_prior(b, stat):
     return (b.groupby("tier")[stat].sum() / b.groupby("tier")["min"].sum()).to_dict()
 
 
+PRIOR_MIN = 500          # need this many 2025-26 minutes to use a player's own last-season rate as his prior
+
+
+def player_prior(players, tiers, b, stat):
+    """Last-season per-minute rate (2025-26) when he played >= PRIOR_MIN minutes, else this season's tier mean."""
+    f = ROOT / "data/prior_2526.parquet"
+    last = pd.read_parquet(f) if f.exists() else pd.DataFrame()
+    last = last[last["min"] >= PRIOR_MIN] if len(last) else last
+    lk = {nname(i): r[stat] / r["min"] for i, r in last.iterrows()} if len(last) else {}
+    tp = tier_prior(b, stat)
+    return np.array([lk.get(nname(p), tp.get(t, np.nan)) for p, t in zip(players, tiers)])
+
+
 def tune():
     b = load()
     out = {}
@@ -53,11 +66,10 @@ def tune():
         f = first.groupby("player").agg(s=(stat, "sum"), m=("min", "sum"), tier=("tier", "first"))
         r = rest.groupby("player").agg(s2=(stat, "sum"), m2=("min", "sum"))
         x = f.join(r, how="inner"); x = x[(x.m2 >= 100) & (x.m >= 100)]
-        pr = tier_prior(first, stat)
-        x["prior"] = x.tier.map(pr)
+        x["prior"] = player_prior(x.index, x.tier, first, stat)
         actual = x.s2 / x.m2
         res = {}
-        for K in (0, 25, 50, 100, 200, 400, 800):
+        for K in (0, 25, 50, 100, 200, 400, 800, 1600):
             pred = (x.s + K * x.prior) / (x.m + K)
             res[K] = float(np.sqrt(np.average((pred - actual) ** 2, weights=x.m2)))
         best = min(res, key=res.get)
@@ -112,9 +124,8 @@ def board():
     ms = kalshi()
     rows = []
     for lab, stat in STATS.items():
-        pr = tier_prior(b, stat)
         k = K[lab]
-        shape = g[stat].values + k * g.tier.map(pr).values
+        shape = g[stat].values + k * player_prior(g.index, g.tier, b, stat)
         rate_post = rng.gamma(shape[None, :].repeat(NSIM, 0), 1.0 / (g.mins.values + k))
         drift = np.exp(rng.normal(-DRIFT_SD ** 2 / 2, DRIFT_SD, (NSIM, len(g))))
         exp_rest = rate_post * drift * g.min_pg.values * played
