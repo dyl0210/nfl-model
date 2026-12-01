@@ -23,6 +23,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+import sys; sys.path.insert(0, str(ROOT))
 STATE = ROOT / "state.json"
 API = "https://api.elections.kalshi.com/trade-api/v2"
 FEEDS = {"NFL": "football/nfl", "NBA": "basketball/nba", "CFB": "football/college-football",
@@ -35,6 +36,8 @@ IMPACT = re.compile(r"\b(ruled out|out for (the )?season|season[- ]ending|torn|t
 # a TEAM-only match needs one of these (QB/coach/season-level news); a watchlist PLAYER match needs only IMPACT
 STRONG = re.compile(r"\b(quarterback|qb|head coach|coach|fired|out for (the )?season|season[- ]ending|acl|achilles|"
                     r"named (the )?starter|will start|benched|suspend)", re.I)
+QB_OUT = re.compile(r"\b(qb|quarterback)\b.*\b(out|injur|ruled out|ir\b|season[- ]ending|benched|torn|fracture|concussion)|"
+                    r"\b(out|injur|ruled out|season[- ]ending|benched|torn|fracture|concussion).*\b(qb|quarterback)\b", re.I)
 CFG = json.load(open(ROOT / "watchlist.json"))
 
 
@@ -135,6 +138,23 @@ def main(test=False):
             if key not in s["seen"]:
                 s["seen"].append(key)
                 found.append(f"[{h['league']}] {h['headline'][:150]}")
+    # QB-out headlines for ANY NFL team -> re-simulate that team's season and compare to Kalshi's ladder
+    try:
+        from qb_reprice import NICK, reprice
+        for h in headlines():
+            if h["league"] != "NFL" or not QB_OUT.search(f"{h['headline']} {h['desc']}"):
+                continue
+            key = "qb:" + hashlib.md5(h["headline"].lower().encode()).hexdigest()
+            if key in s["seen"]:
+                continue
+            s["seen"].append(key)
+            for nick, code in NICK.items():
+                if re.search(rf"\b{nick}\b", h["headline"]):
+                    edges, _, _ = reprice(code)
+                    for e in edges:
+                        found.append(f"QB NEWS: {h['headline'][:80]} -> {e}")
+    except Exception as e:
+        print("qb reprice failed:", e)
     found += market_moves(s)
     s["seen"] = s["seen"][-2000:]
     for msg in found:
