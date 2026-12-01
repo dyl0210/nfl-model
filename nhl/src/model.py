@@ -227,12 +227,19 @@ def fit():
     params, th = best[1], best[2]
     g, s = build(params)
     g = g.dropna(subset=["h_r_ev_xgf", "a_r_ev_xgf"])
-    lh, la = lambdas(g, th[:5])
+    prev = json.load(open(ROOT / "data/model_params.json")) if (ROOT / "data/model_params.json").exists() else {}
+    active = prev.get("active", []) if prev.get("params") == params else []
+    if active:                         # re-fit base + the extra features the ablation kept (still on 2024-25 only)
+        tr = g[g.season == 20242025]
+        bnds = [(0.6, 1.6), (0.95, 1.15), (0.85, 1.05), (0.0, 3.0), (0.0, 2.0), (1.0, 1.6), (0.4, 0.6)] + [(-1, 2)] * len(active)
+        r = minimize(nll, np.r_[th, [0.05] * len(active)], args=(tr, tuple(active)), bounds=bnds, method="L-BFGS-B")
+        th = r.x
+    lh, la = lambdas(g, th[:5], list(zip(active, th[7:])))
     p_home, p_tie, joint = outcome_probs(lh, la, th[5], th[6])
     g["p_home"], g["p_tie"], g["exp_total"] = p_home, p_tie, lh + la
     ll = lambda p, y: float(-np.mean(y * np.log(np.clip(p, 1e-4, 1)) + (1 - y) * np.log(np.clip(1 - p, 1e-4, 1))))
     md = ["# NHL bottom-up model (no market data) — walk-forward", "",
-          f"chosen ratings: {params}; fitted [scale, home ice, b2b, goalie weight, PP weight, tie inflation, OT home win] "
+          f"extras kept by ablation: {active}; chosen ratings: {params}; fitted [scale, home ice, b2b, goalie weight, PP weight, tie inflation, OT home win] "
           f"= {np.round(th, 3).tolist()} (fit on 2024-25 only)", ""]
     rows = []
     for season in (20242025, 20252026, 20262027):
@@ -250,7 +257,7 @@ def fit():
                                                                          actual=("home_win", "mean")).round(3).to_markdown(), ""]
     (ROOT / "reports").mkdir(exist_ok=True)
     (ROOT / "reports/model.md").write_text("\n".join(md))
-    json.dump(dict(params=params, theta=th.tolist()), open(ROOT / "data/model_params.json", "w"))
+    json.dump(dict(params=params, theta=th[:7].tolist(), active=active, theta_full=th.tolist()), open(ROOT / "data/model_params.json", "w"))
     g.to_parquet(ROOT / "data/predictions.parquet")
     print("\n".join(md))
 
