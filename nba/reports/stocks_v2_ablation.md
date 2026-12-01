@@ -21,3 +21,9 @@
 | role-based prior (assist rate for steals, rebound rate for blocks) | 100 |   2 |     10 |     0.4 |      1 |   0.5 |      20 |   0    |       1 |      0 | 1.03415 | 0.91484 | True   |
 | blowout minutes cut (|spread| > 6)                                 | 100 |   2 |     10 |     0.4 |      1 |   0.5 |      20 |   0.02 |       1 |      0 | 1.03337 | 0.91449 | True   |
 | re-tune K, R                                                       | 100 |   4 |     10 |     0.4 |      1 |   0.5 |      20 |   0.02 |       1 |      0 | 1.03324 | 0.91082 | True   |
+
+## Last-season (2025-26) player prior — tested Dec 1, REJECTED for betting
+Steals player-game log-loss improved (HOLD 1.4048 -> 1.3990, K=800 chosen on DEV), but vs Kalshi the model lost its
+edge: blend weight 0.41 -> 0.11, taker ROI at 2% threshold +4.9%/+4.7% -> -2.1%/+1.2%. Kalshi (copied from FD/DK)
+already prices last season; the edge comes from pace / opponent / minutes trends the market under-uses.
+Kept as an option (P["own"]) but OFF. Blocks: prior helped DEV, hurt HOLD -> not used.

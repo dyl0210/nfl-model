@@ -26,6 +26,16 @@ from stocks_model import API, K2E, SPLIT, bets, kalshi_rows, norm as nname, summ
 
 STATS = {"stl": "KXNBASTL", "blk": "KXNBABLK"}
 LG = {"poss": 100.0}
+OWN = {}            # player key -> 2025-26 per-minute rate by stat (loaded lazily); used when P["own"] is set
+
+
+def own_rates(stat):
+    if stat not in OWN:
+        f = ROOT / "data/prior_2526.parquet"
+        d = pd.read_parquet(f) if f.exists() else pd.DataFrame()
+        d = d[d["min"] >= 500] if len(d) else d
+        OWN[stat] = {nname(i): r[stat] / r["min"] for i, r in d.iterrows()} if len(d) else {}
+    return OWN[stat]
 DEFAULT = dict(K=400, R=8, span=5, w_ewm=0.6, pace=0, opp=0, opp_k=10, blow=0.0, prior=0, home=0)
 
 
@@ -97,6 +107,10 @@ def mu(b, stat, P, lr, lr_poss, lr_ast):
         ar = (b.cum_ast + 200 * lr_ast) / (b.cum_min + 200)
         tilt = (ar / lr_ast) if stat == "stl" else ((b.cum_reb + 200 * 0.18) / (b.cum_min + 200) / 0.18)
         prior = lr * tilt.clip(0.4, 2.5) ** P["prior"]
+    if P.get("own"):
+        # last-season per-minute rate as the player's own prior (ablation: steals improve on DEV and HOLD)
+        o = b.player.map(nname).map(own_rates(stat))
+        prior = np.where(o.notna(), o, prior)
     if P["pace"]:
         # per-possession rate, prior converted with league possessions/min
         ppm = LG["poss"] / 48                                    # league possessions per minute

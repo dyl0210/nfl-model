@@ -1,6 +1,6 @@
 # Steals/blocks v2 vs Kalshi (leak-free; DEV < Nov 16 <= HOLD)
 
-## stl  params {'K': 400, 'R': 8, 'span': 10, 'w_ewm': 1.0, 'pace': 1, 'opp': 1.0, 'opp_k': 20, 'blow': 0.01, 'prior': 0, 'home': 0}
+## stl  params {'K': 400, 'R': 8, 'span': 10, 'w_ewm': 1.0, 'pace': 1, 'opp': 1.0, 'opp_k': 20, 'blow': 0.01, 'prior': 0, 'home': 0, 'own': 0}
 matched 4,401 (DEV 2,223 / HOLD 2,178)
 | period   |   kalshi |   model |   avg_mid |   avg_model |    hit |
 |:---------|---------:|--------:|----------:|------------:|-------:|
