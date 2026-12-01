@@ -1,19 +1,80 @@
 {
-  "leagues": ["NFL", "NBA", "CFB", "NCAAW"],
-  "teams": ["Rams", "Jets", "Raiders", "49ers", "Chiefs", "Broncos", "Steelers", "Ravens", "Seahawks", "USC", "Stetson"],
-  "players": ["Matthew Stafford", "Brock Purdy", "Fernando Mendoza", "Geno Smith", "Justin Fields", "Tyrod Taylor",
-              "Kyren Williams", "Puka Nacua", "Christian McCaffrey", "Daniel Jones", "Patrick Mahomes", "Bo Nix",
-              "Mike McCarthy", "Kellen Moore", "Brian Schottenheimer", "Shane Steichen"],
+  "leagues": [
+    "NFL",
+    "NBA",
+    "CFB",
+    "NCAAW"
+  ],
+  "teams": [
+    "49ers",
+    "Broncos",
+    "Chiefs",
+    "Jets",
+    "Raiders",
+    "Rams",
+    "Ravens",
+    "Saints",
+    "Seahawks",
+    "Steelers",
+    "Stetson",
+    "USC"
+  ],
+  "players": [
+    "Bo Nix",
+    "Brian Schottenheimer",
+    "Brock Purdy",
+    "Christian McCaffrey",
+    "Daniel Jones",
+    "Fernando Mendoza",
+    "Geno Smith",
+    "Justin Fields",
+    "Kellen Moore",
+    "Kyren Williams",
+    "Matthew Stafford",
+    "Mike McCarthy",
+    "Patrick Mahomes",
+    "Puka Nacua",
+    "Shane Steichen",
+    "Spencer Rattler",
+    "Tyler Shough",
+    "Tyrod Taylor"
+  ],
   "aliases": {
-    "Rams": ["Rams", "Matthew Stafford", "Sean McVay"],
-    "Jets": ["Jets", "Aaron Glenn", "Geno Smith"],
-    "Raiders": ["Raiders", "Fernando Mendoza"],
-    "49ers": ["49ers", "Brock Purdy", "Kyle Shanahan"],
-    "Stetson": ["Stetson"]
+    "Rams": [
+      "Rams",
+      "Matthew Stafford",
+      "Sean McVay"
+    ],
+    "Jets": [
+      "Jets",
+      "Aaron Glenn",
+      "Geno Smith"
+    ],
+    "Raiders": [
+      "Raiders",
+      "Fernando Mendoza"
+    ],
+    "49ers": [
+      "49ers",
+      "Brock Purdy",
+      "Kyle Shanahan"
+    ],
+    "Stetson": [
+      "Stetson"
+    ]
   },
-  "kalshi_tickers": ["KXNFLWINS-27LAR-11", "KXNFLWINS-27NYJ-8", "KXNFLWINS-27LV-8", "KXNFLWINS-27SF-15",
-                     "KXNCAAFPLAYOFF-26-USC"],
+  "kalshi_tickers": [
+    "KXNCAAFPLAYOFF-26-USC",
+    "KXNFLWINS-27LAR-11",
+    "KXNFLWINS-27LV-8",
+    "KXNFLWINS-27NO-6",
+    "KXNFLWINS-27NYJ-8",
+    "KXNFLWINS-27SF-15"
+  ],
   "MOVE_CENTS": 8,
   "MAX_PER_DAY": 6,
-  "QUIET_ET": [1, 8]
+  "QUIET_ET": [
+    1,
+    8
+  ]
 }
