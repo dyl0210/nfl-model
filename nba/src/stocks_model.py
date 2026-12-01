@@ -30,6 +30,7 @@ API = "https://api.elections.kalshi.com/trade-api/v2"
 K2E = {"GSW": "GS", "NOP": "NO", "NYK": "NY", "SAS": "SA", "UTA": "UTAH", "WAS": "WSH"}
 SPLIT = pd.Timestamp("2026-11-16", tz="UTC")
 STAT = {"KXNBASTL": "stl", "KXNBABLK": "blk"}
+OPP_K, OPP_A = 10, 0.5     # opponent-factor shrinkage (pseudo-games) and exponent; chosen on DEV player-games
 
 
 def norm(n):
@@ -51,7 +52,35 @@ def features(box):
     b["ewm_min"] = pm.groupby(b.player).transform(lambda x: x.shift().ewm(span=5, ignore_na=True).mean().ffill())
     b["avg_min"] = b.cum_min / b.cum_games.replace(0, np.nan)
     b["proj_min"] = 0.6 * b.ewm_min + 0.4 * b.avg_min
+    # opponent factor: how many steals/blocks the OPPONENT has conceded per game before this game, vs league
+    # (shrunk with OPP_K pseudo-games), raised to OPP_A. Turnover-prone opponents give up more steals.
+    tg = b.groupby(["game", "team", "date"])[["stl", "blk"]].sum().reset_index()
+    o = tg.merge(tg[["game", "team", "stl", "blk"]], on="game", suffixes=("", "_by_opp"))
+    o = o[o.team != o.team_by_opp].sort_values("date")
+    o["n"] = o.groupby("team").cumcount()
+    for st in ("stl", "blk"):
+        o[f"conc_{st}"] = o.groupby("team")[f"{st}_by_opp"].cumsum() - o[f"{st}_by_opp"]
+        lg = o[f"{st}_by_opp"].mean()
+        o[f"fac_{st}"] = (((o[f"conc_{st}"] + OPP_K * lg) / (o.n + OPP_K)) / lg) ** OPP_A
+    fac = o[["game", "team", "fac_stl", "fac_blk"]].rename(columns={"team": "opp_team"})
+    fac = fac.merge(o[["game", "team", "team_by_opp"]].rename(columns={"team": "opp_team", "team_by_opp": "team"}),
+                    on=["game", "opp_team"])
+    b = b.merge(fac, on=["game", "team"], how="left")
+    b[["fac_stl", "fac_blk"]] = b[["fac_stl", "fac_blk"]].fillna(1.0)
     return b
+
+
+def team_factors(b):
+    """Current (all games so far) conceded factor per team, for tonight's projections."""
+    tg = b.groupby(["game", "team"])[["stl", "blk"]].sum().reset_index()
+    o = tg.merge(tg, on="game", suffixes=("", "_by_opp"))
+    o = o[o.team != o.team_by_opp]
+    out = {}
+    for st in ("stl", "blk"):
+        lg = o[f"{st}_by_opp"].mean()
+        g = o.groupby("team")[f"{st}_by_opp"].agg(["sum", "count"])
+        out[st] = ((((g["sum"] + OPP_K * lg) / (g["count"] + OPP_K)) / lg) ** OPP_A).to_dict()
+    return out
 
 
 def league_rate(b, stat, before):
@@ -63,7 +92,7 @@ def model_p(row, stat, k, K, R, lr):
     if not (row.proj_min > 0) or row.cum_games < 3:
         return np.nan
     rate = (getattr(row, f"cum_{stat}") + K * lr) / (row.cum_min + K)
-    mu = rate * row.proj_min
+    mu = rate * row.proj_min * getattr(row, f"fac_{stat}", 1.0)
     p = R / (R + mu)
     return float(nbinom.sf(k - 1, R, p))
 
@@ -76,7 +105,7 @@ def tune(b, stat):
         for R in (2, 4, 8, 20, 100):
             ll = 0.0
             rate = (tr[f"cum_{stat}"] + K * lr) / (tr.cum_min + K)
-            mu = (rate * tr.proj_min).values
+            mu = (rate * tr.proj_min * tr[f"fac_{stat}"]).values
             for k in (1, 2, 3, 4):
                 pk = np.clip(nbinom.sf(k - 1, R, R / (R + mu)), 1e-4, 1 - 1e-4)
                 y = (tr[stat].values >= k)
@@ -181,6 +210,7 @@ def live():
     last["proj_min"] = 0.6 * last.player.map(pm.apply(lambda x: x.ewm(span=5).mean().iloc[-1])) + \
         0.4 * last.cum_min / last.cum_games.replace(0, np.nan)
     last["key"] = last.player.map(norm)
+    tf = team_factors(b)
     now = pd.Timestamp.now(tz="UTC")
     rows = []
     for series, stat in STAT.items():
@@ -205,7 +235,15 @@ def live():
             x = last[last.key == norm(pl)]
             if x.empty:
                 continue
-            p = model_p(x.iloc[0], stat, k, K, R, lr)
+            xr = x.iloc[0].copy()
+            code = m["event_ticker"].split("-")[1][7:]
+            teams = next(([K2E.get(code[:i], code[:i]), K2E.get(code[i:], code[i:])] for i in (2, 3, 4)
+                          if {K2E.get(code[:i], code[:i]), K2E.get(code[i:], code[i:])} >= {xr.team}), None)
+            if teams is None:
+                continue
+            opp = [tm for tm in teams if tm != xr.team][0]
+            xr[f"fac_{stat}"] = tf[stat].get(opp, 1.0)
+            p = model_p(xr, stat, k, K, R, lr)
             a, bd = float(m.get("yes_ask_dollars") or 0), float(m.get("yes_bid_dollars") or 0)
             if not (0 < bd < a < 1) or p != p:
                 continue
