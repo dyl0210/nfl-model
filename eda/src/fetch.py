@@ -109,6 +109,14 @@ def main(series_list):
                 code = ev.split("-")[1]
                 cut = kicks.get((code[:7], code[7:]), None)
                 cut = cut - 1800 if cut else close - 4 * 3600
+            elif series.startswith("KXNCAAF"):
+                cut = close - int(4.5 * 3600)          # CFB games run ~3h20-3h45; market closes at the final whistle
+            elif series.startswith("KXUFC"):
+                cut = close - 8 * 3600                 # fight closes when it ends; 8h back = before the card starts
+            elif series.startswith("KXF1"):
+                cut = close - 4 * 3600
+            elif series.startswith(("KXEPL", "KXUCL", "KXUEL", "KXLALIGA", "KXSERIEA", "KXBUNDESLIGA", "KXLIGUE1", "KXMLS", "KXEFL")):
+                cut = close - 3 * 3600                 # ~1h before kickoff (90 min + stoppage + half-time ~ 1h55)
             elif series.startswith("KXNHL"):
                 # NHL markets close at the final horn (~2h50m after puck drop): close - 3.5h is always pre-game
                 cut = close - int(3.5 * 3600)
