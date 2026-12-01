@@ -18,3 +18,4 @@ events/data/raw/
 events/data/*.parquet
 nba/data/raw/
 eda/data/raw/
+eda/data/
