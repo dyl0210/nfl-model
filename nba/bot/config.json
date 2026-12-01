@@ -1,5 +1,5 @@
 {
-  "MIN_EDGE": 0.04,
+  "MIN_EDGE": 0.02,
   "MAX_EDGE": 0.25,
   "MIN_NO_CENTS": 10,
   "MAX_NO_CENTS": 90,

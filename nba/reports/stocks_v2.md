@@ -23,6 +23,16 @@ blend weights [Kalshi, model] [0.682, 0.409]; HOLD blend 0.5458 vs Kalshi 0.5479
 | maker_NO |  0.06 | DEV      |    648 |     133 | 0.593 |       0.536 | 0.098 | [+0.012, +0.182] |
 | maker_NO |  0.06 | HOLD     |    596 |      95 | 0.616 |       0.551 | 0.11  | [+0.033, +0.184] |
 
+Same bets on HOLD but using the market+model BLEND as the probability (fewer, safer edges):
+| kind     |   thr | period       |   bets |   games |   win |   avg_price |   roi | ci95             |
+|:---------|------:|:-------------|-------:|--------:|------:|------------:|------:|:-----------------|
+| taker    |  0.01 | HOLD (blend) |    529 |     101 | 0.777 |       0.727 | 0.051 | [-0.000, +0.104] |
+| taker    |  0.02 | HOLD (blend) |    289 |      80 | 0.765 |       0.704 | 0.067 | [+0.002, +0.134] |
+| taker    |  0.04 | HOLD (blend) |     64 |      37 | 0.688 |       0.649 | 0.035 | [-0.100, +0.167] |
+| maker_NO |  0.01 | HOLD (blend) |   1785 |     108 | 0.685 |       0.642 | 0.06  | [+0.023, +0.094] |
+| maker_NO |  0.02 | HOLD (blend) |   1508 |     108 | 0.706 |       0.668 | 0.051 | [+0.011, +0.089] |
+| maker_NO |  0.04 | HOLD (blend) |    798 |     104 | 0.739 |       0.685 | 0.074 | [+0.026, +0.124] |
+
 ## blk  params {'K': 100, 'R': 4, 'span': 10, 'w_ewm': 0.4, 'pace': 1, 'opp': 0.5, 'opp_k': 20, 'blow': 0.02, 'prior': 1.0, 'home': 0}
 matched 1,770 (DEV 952 / HOLD 818)
 | period   |   kalshi |   model |   avg_mid |   avg_model |    hit |
@@ -45,3 +55,13 @@ blend weights [Kalshi, model] [1.041, -0.161]; HOLD blend 0.5432 vs Kalshi 0.539
 | maker_NO |  0.04 | HOLD     |    478 |      95 | 0.623 |       0.578 |  0.073 | [-0.003, +0.156] |
 | maker_NO |  0.06 | DEV      |    472 |     124 | 0.593 |       0.557 |  0.057 | [-0.040, +0.163] |
 | maker_NO |  0.06 | HOLD     |    366 |      91 | 0.601 |       0.557 |  0.072 | [-0.023, +0.160] |
+
+Same bets on HOLD but using the market+model BLEND as the probability (fewer, safer edges):
+| kind     |   thr | period       |   bets |   games |   win |   avg_price |    roi | ci95             |
+|:---------|------:|:-------------|-------:|--------:|------:|------------:|-------:|:-----------------|
+| taker    |  0.01 | HOLD (blend) |    162 |      84 | 0.383 |       0.388 | -0.053 | [-0.260, +0.153] |
+| taker    |  0.02 | HOLD (blend) |     89 |      60 | 0.393 |       0.379 | -0.005 | [-0.264, +0.246] |
+| taker    |  0.04 | HOLD (blend) |      2 |       2 | 0     |       0.26  | -1     | [-1.000, -1.000] |
+| maker_NO |  0.01 | HOLD (blend) |    611 |     104 | 0.568 |       0.538 |  0.049 | [-0.031, +0.129] |
+| maker_NO |  0.02 | HOLD (blend) |    502 |     103 | 0.524 |       0.496 |  0.048 | [-0.052, +0.141] |
+| maker_NO |  0.04 | HOLD (blend) |    338 |     100 | 0.414 |       0.418 | -0.019 | [-0.143, +0.118] |

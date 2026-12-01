@@ -203,6 +203,7 @@ def backtest():
     b["key"] = b.player.map(nname)
     b["day"] = b.date.dt.tz_convert("America/New_York").dt.date
     md = ["# Steals/blocks v2 vs Kalshi (leak-free; DEV < Nov 16 <= HOLD)", ""]
+    blend_par = {}
     ll = lambda q, y: float(-np.mean(y * np.log(np.clip(q, .01, .99)) + (1 - y) * np.log(1 - np.clip(q, .01, .99))))
     for stat, series in STATS.items():
         P = params[stat]
@@ -237,7 +238,17 @@ def backtest():
                     rows.append(dict(kind=kind, thr=thr, period=n, **summ(bets(z, thr, kind))))
         md += [pd.DataFrame(rows).round(3).to_markdown(index=False), ""]
         x.to_parquet(ROOT / f"data/stocks_v2_{stat}_kalshi.parquet")
+        # blended probability (market + model, weights fit on DEV) -> bets on HOLD using the BLEND instead of the raw model
+        blend_par[stat] = dict(a=float(lrm.intercept_[0]), w_mid=float(lrm.coef_[0][0]), w_model=float(lrm.coef_[0][1]))
+        hold_b = hold.assign(model=hb)
+        rows_b = []
+        for kind in ("taker", "maker_NO"):
+            for thr in (0.01, 0.02, 0.04):
+                rows_b.append(dict(kind=kind, thr=thr, period="HOLD (blend)", **summ(bets(hold_b, thr, kind))))
+        md += ["Same bets on HOLD but using the market+model BLEND as the probability (fewer, safer edges):",
+               pd.DataFrame(rows_b).round(3).to_markdown(index=False), ""]
     (ROOT / "reports/stocks_v2.md").write_text("\n".join(md))
+    json.dump(blend_par, open(ROOT / "data/stocks_v2_blend.json", "w"))
     print("\n".join(md))
 
 
@@ -254,6 +265,9 @@ def kalshi_open(series):
         if not cur or not d.get("markets"):
             break
     return ms
+
+
+BLEND = json.load(open(ROOT / "data/stocks_v2_blend.json")) if (ROOT / "data/stocks_v2_blend.json").exists() else {}
 
 
 def live(quiet=False):
@@ -306,13 +320,21 @@ def live(quiet=False):
             x = b[b.key == nname(pl)]
             if x.empty or not (x.iloc[0][f"mu_{stat}"] > 0) or x.iloc[0].cum_games < 3:
                 continue
-            p = float(prob(x.iloc[0][f"mu_{stat}"], k, P["R"]))
+            p_model = float(prob(x.iloc[0][f"mu_{stat}"], k, P["R"]))
             a, bd = float(mk.get("yes_ask_dollars") or 0), float(mk.get("yes_bid_dollars") or 0)
             if not (0 < bd < a < 1):
                 continue
+            # bet off the market+model BLEND (weights fit on DEV; HOLD taker ROI +6.7% at 2% thr, CI > 0) for steals
+            bp = BLEND.get(stat)
+            if bp and stat == "stl":
+                lg = lambda q: np.log(np.clip(q, .01, .99) / (1 - np.clip(q, .01, .99)))
+                z = bp["a"] + bp["w_mid"] * lg((a + bd) / 2) + bp["w_model"] * lg(p_model)
+                p = float(1 / (1 + np.exp(-z)))
+            else:
+                p = p_model
             out.append(dict(ticker=mk["ticker"], tip=x.iloc[0].date, team=x.iloc[0].team, games=int(x.iloc[0].cum_games),
                             stat=stat, market=sub, game=mk["event_ticker"].split("-")[1], proj_min=round(x.iloc[0].proj, 1),
-                            exp=round(x.iloc[0][f"mu_{stat}"], 2), model=round(p, 3), bid=bd, ask=a, spread=round(a - bd, 2),
+                            exp=round(x.iloc[0][f"mu_{stat}"], 2), raw_model=round(p_model, 3), model=round(p, 3), bid=bd, ask=a, spread=round(a - bd, 2),
                             edge_yes=round(p - a - float(probs.kalshi_fee(a)), 3),
                             edge_no=round((1 - p) - (1 - bd) - float(probs.kalshi_fee(1 - bd)), 3),
                             maker_no=round((1 - p) - (1 - a) - 0.0175 * a * (1 - a), 3)))
