@@ -8,6 +8,7 @@
   "teams": [
     "49ers",
     "Broncos",
+    "Buccaneers",
     "Chiefs",
     "Jets",
     "Raiders",
@@ -20,6 +21,7 @@
     "USC"
   ],
   "players": [
+    "Baker Mayfield",
     "Bo Nix",
     "Brian Schottenheimer",
     "Brock Purdy",
@@ -69,7 +71,8 @@
     "KXNFLWINS-27LV-8",
     "KXNFLWINS-27NO-6",
     "KXNFLWINS-27NYJ-8",
-    "KXNFLWINS-27SF-15"
+    "KXNFLWINS-27SF-15",
+    "KXNFLWINS-27TB-7"
   ],
   "MOVE_CENTS": 8,
   "MAX_PER_DAY": 6,
