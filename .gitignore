@@ -32,3 +32,4 @@ gas/data/raw/
 gas/data/*.parquet
 fin/data/raw/
 fin/data/*.parquet
+nhl/data/season_sim_*.parquet
