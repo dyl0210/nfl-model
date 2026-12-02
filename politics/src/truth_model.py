@@ -27,7 +27,8 @@ HL_DAYS = 7
 
 
 def hourly():
-    t = pd.read_parquet(ROOT / "data/truth_times.parquet").t.dt.tz_convert(ET)
+    t = pd.read_parquet(ROOT / "data/truth_times.parquet").t
+    t = t[t >= "2026-04-18"].dt.tz_convert(ET)          # older stamps are quoted posts embedded on pages
     h = pd.Series(1, index=t).resample("h").sum()
     full = pd.date_range(h.index.min().floor("D"), pd.Timestamp.now(tz=ET).floor("h"), freq="h")
     return h.reindex(full, fill_value=0)
@@ -35,7 +36,7 @@ def hourly():
 
 def rate_at(h, t, hl=HL_DAYS):
     past = h[h.index < t].tail(24 * 90)
-    w = 0.5 ** ((t - past.index).total_seconds() / 86400 / hl)
+    w = 0.5 ** (np.asarray((t - past.index).total_seconds()) / 86400 / hl)
     return float((past.values * w).sum() / w.sum())          # posts per hour
 
 

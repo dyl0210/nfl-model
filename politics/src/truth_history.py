@@ -35,12 +35,14 @@ def main(days=400):
         ts = page(cur)
         if not ts:
             break
+        if out and ts[-1] == out[-1]:
+            break                                   # cursor did not advance
         out += ts
         last = pd.Timestamp(ts[-1]).tz_convert("UTC")
         if last < stop or len(ts) < 50:
             break
-        c = json.dumps({"status_created_at": last.strftime("%Y-%m-%d %H:%M:%S"), "_pointsToNext": True}, separators=(",", ":"))
-        cur = base64.b64encode(c.encode()).decode()
+        c = json.dumps({"status_created_at": last.strftime("%Y-%m-%d %H:%M:%S"), "_pointsToNextItems": True}, separators=(",", ":"))
+        cur = base64.b64encode(c.encode()).decode().rstrip("=")
         if len(out) % 2000 < 100:
             print(len(out), last, flush=True)
         time.sleep(1.0)
