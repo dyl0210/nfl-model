@@ -100,7 +100,7 @@ def main(series_list):
         for i, (ev, mm) in enumerate(by_ev.items()):
             close = max(ts(m["close_time"]) for m in mm)
             cut = close - int(3 * 3600)
-            if series.startswith(("KXHIGH", "KXLOW")):
+            if series.startswith(("KXHIGH", "KXLOW", "KXRAIN")):
                 # weather: quote at 22:00 UTC the day BEFORE the measured day (5 PM ET; no observations yet)
                 d = dt.datetime.strptime(ev.split("-")[1], "%y%b%d").replace(tzinfo=dt.timezone.utc)
                 cut = int((d - dt.timedelta(hours=2)).timestamp())

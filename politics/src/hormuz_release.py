@@ -18,7 +18,8 @@ from fetch import API, get  # noqa: E402
 
 URL = "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query"
 POLL = 15
-SERIES = {"KXHORMUZWEEKLY": ("chokepoint6", "sum"), "KXHORMUZPEAK": ("chokepoint6", "max"), "KXSUEZWEEKLY": ("chokepoint1", "sum")}
+SERIES = {"KXHORMUZWEEKLY": ("chokepoint6", "sum"), "KXHORMUZPEAK": ("chokepoint6", "max"), "KXSUEZWEEKLY": ("chokepoint1", "sum"),
+          "KXPANAMAWEEKLY": ("chokepoint2", "sum"), "KXBABELMANDEBWEEKLY": ("chokepoint4", "sum")}
 
 
 def latest(pid, n=10):
