@@ -103,14 +103,36 @@ def pregame_ratings(tg, hl, k):
     return tg
 
 
-def goalie_ratings(s, gk):
-    """Running GSAx per unblocked shot faced, shrunk with gk pseudo-shots; value BEFORE each game."""
+def goalie_ratings(s, gk, hl_shots=None):
+    """GSAx per unblocked shot faced BEFORE each game, shrunk with gk pseudo-shots.
+    hl_shots=None: career (all prior shots equal). Otherwise exponentially weighted by shots faced: a shot hl_shots
+    shots ago counts half -> blends career level with current form (half-life tuned on the fit season)."""
     g = s[~s.empty_net & s.goalie.notna()].groupby(["game", "goalie"]).agg(xg=("xg", "sum"), ga=("goal", "sum"), n=("xg", "size")).reset_index()
-    g = g.merge(s[["game"]].drop_duplicates().reset_index().rename(columns={"index": "order"}), on="game").sort_values("order")
-    g[["cxg", "cga", "cn"]] = g.groupby("goalie")[["xg", "ga", "n"]].cumsum() - g[["xg", "ga", "n"]].values
-    g["gsax_rate"] = (g.cxg - g.cga) / (g.cn + gk)          # >0 = saves more than expected per shot
-    g["xg_per_shot"] = g.cxg / g.cn.replace(0, np.nan)
-    return g[["game", "goalie", "gsax_rate"]]
+    order = s[["game"]].drop_duplicates().reset_index(drop=True).reset_index().rename(columns={"index": "order"})
+    g = g.merge(order, on="game").sort_values("order")
+    out = []
+    for gid, z in g.groupby("goalie"):
+        sx = sg = sn = 0.0
+        for r in z.itertuples():
+            out.append((r.game, gid, (sx - sg) / (sn + gk)))
+            d = 0.5 ** (r.n / hl_shots) if hl_shots else 1.0
+            sx, sg, sn = sx * d + r.xg, sg * d + r.ga, sn * d + r.n
+    return pd.DataFrame(out, columns=["game", "goalie", "gsax_rate"])
+
+
+def goalie_now(s, gk, hl_shots=None):
+    """Current rating per goalie (after all games so far) -- for tonight's unplayed games."""
+    g = s[~s.empty_net & s.goalie.notna()].groupby(["game", "goalie"]).agg(xg=("xg", "sum"), ga=("goal", "sum"), n=("xg", "size")).reset_index()
+    order = s[["game"]].drop_duplicates().reset_index(drop=True).reset_index().rename(columns={"index": "order"})
+    g = g.merge(order, on="game").sort_values("order")
+    res = {}
+    for gid, z in g.groupby("goalie"):
+        sx = sg = sn = 0.0
+        for r in z.itertuples():
+            d = 0.5 ** (r.n / hl_shots) if hl_shots else 1.0
+            sx, sg, sn = sx * d + r.xg, sg * d + r.ga, sn * d + r.n
+        res[gid] = (sx - sg) / (sn + gk)
+    return res
 
 
 # ---------------------------------------------------------------- game probabilities
@@ -132,7 +154,7 @@ def build(params):
     games = games.sort_values(["date", "game"]).reset_index(drop=True)
     s = add_xg(shots, games)
     tg = pregame_ratings(team_games(s, games), params["hl"], params["k"])
-    gr = goalie_ratings(s.sort_values(["game"]), params["gk"])
+    gr = goalie_ratings(s.sort_values(["game"]), params["gk"], params.get("gk_hl"))
     g = games.copy()
     h = tg[tg.home == 1].set_index("game"); a = tg[tg.home == 0].set_index("game")
     for c in ["r_ev_xgf", "r_ev_xga", "r_pp_drawn", "r_pp_taken", "r_pp_xgf", "r_pk_xga"]:
@@ -365,6 +387,27 @@ def pinnacle():
     print("\n".join(md))
 
 
+def tune_goalie():
+    """Career vs career+form goalie ratings: choose half-life (shots) on 2024-25 NLL; report HOLD."""
+    pr = json.load(open(ROOT / "data/model_params.json"))
+    th = np.array(pr.get("theta_full", pr["theta"])); act = tuple(pr.get("active", []))
+    bnds = [(0.6, 1.6), (0.9, 1.1), (0.85, 1.05), (0.0, 3.0), (0.0, 2.0), (1.0, 1.6), (0.4, 0.6)] + [(-1, 2)] * len(act)
+    rows = []
+    for hl in (None, 4000, 2000, 1000, 500):
+        params = dict(pr["params"], gk_hl=hl)
+        g, _ = build(params); g = g.dropna(subset=["h_r_ev_xgf", "a_r_ev_xgf"])
+        tr, ho = g[g.season == 20242025], g[g.season >= 20252026]
+        r = minimize(nll, th, args=(tr, act), bounds=bnds, method="L-BFGS-B")
+        rows.append(dict(goalie_half_life_shots=hl or "career", train=r.fun, hold=nll(r.x, ho, act), goalie_weight=r.x[3]))
+        print(rows[-1], flush=True)
+    d = pd.DataFrame(rows)
+    (ROOT / "reports/goalie_form.md").write_text("# Goalie rating: career vs career+form (EW by shots)\n\n" + d.round(5).to_markdown(index=False))
+    best = d.sort_values("train").iloc[0].goalie_half_life_shots
+    pr["params"]["gk_hl"] = None if best == "career" else int(best)
+    json.dump(pr, open(ROOT / "data/model_params.json", "w"))
+    print("chosen on TRAIN:", best)
+
+
 def ablate():
     """Base model vs base + each extra feature: fit on 2024-25, score regulation-score NLL on HOLD (2025-26+)."""
     pr = json.load(open(ROOT / "data/model_params.json"))
@@ -395,4 +438,4 @@ def ablate():
 
 
 if __name__ == "__main__":
-    {"fit": fit, "ablate": ablate, "kalshi": kalshi, "pinnacle": pinnacle}[sys.argv[1]]()
+    {"fit": fit, "ablate": ablate, "kalshi": kalshi, "pinnacle": pinnacle, "tune_goalie": tune_goalie}[sys.argv[1]]()
