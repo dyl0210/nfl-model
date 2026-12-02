@@ -26,3 +26,5 @@ nhl/data/raw/
 nhl/data/raw_box/
 nhl/data/raw_odds/
 nhl/data/*.parquet
+politics/data/raw/
+politics/data/*.parquet
