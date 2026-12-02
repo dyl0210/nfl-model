@@ -7,3 +7,5 @@ logged_at,market,side,entry_price_assumed,fair_at_entry,edge_at_entry,note
 2026-12-01T20:00Z,KXNFLWINS-27NO-6 (Saints 6+ wins),NO,0.56,0.73,0.15,user-reported real position: 2.5 units (~$250) after Rapoport: Shough out 6 weeks (Rattler starts rest of season)
 2026-12-01T21:00Z,KXNFLWINS-27TB-7 (Buccaneers 7+ wins),YES,0.44,0.56,0.09,user-reported real position 0.6u; Baker Mayfield playing hurt (watch practice reports)
 2026-12-01T22:20Z,KXNFLSEASONPASSYDS-27C3000-SDARNOLD14 (Darnold 3000+ pass yds),YES,0.36,0.47,0.10,user-reported real position $36 (100 shares); Drew Lock on IR (no benching risk)
+2026-12-02T02:45Z,KXMLBNEXTTEAM-26GSPRINGER4-NONE (Springer Retires/No Team),YES,0.81,0.97,0.15,user-reported real position; size unknown; MLB lockout 12:01 ET Dec 2 freezes signings; settles Dec 3
+2026-12-02T02:45Z,KXMLBNEXTTEAM Grisham Retires/No Team,YES,0.75,0.90,0.13,user-reported real position; size unknown; entry = ask at time; settles Dec 3
