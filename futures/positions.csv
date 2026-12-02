@@ -9,3 +9,5 @@ logged_at,market,side,entry_price_assumed,fair_at_entry,edge_at_entry,note
 2026-12-01T22:20Z,KXNFLSEASONPASSYDS-27C3000-SDARNOLD14 (Darnold 3000+ pass yds),YES,0.36,0.47,0.10,user-reported real position $36 (100 shares); Drew Lock on IR (no benching risk)
 2026-12-02T02:45Z,KXMLBNEXTTEAM-26GSPRINGER4-NONE (Springer Retires/No Team),YES,0.81,0.97,0.15,user-reported real position; size unknown; MLB lockout 12:01 ET Dec 2 freezes signings; settles Dec 3
 2026-12-02T02:45Z,KXMLBNEXTTEAM Grisham Retires/No Team,YES,0.75,0.90,0.13,user-reported real position; size unknown; entry = ask at time; settles Dec 3
+2026-12-02T03:00Z,KXMLBNEXTTEAM Flaherty Retires/No Team,YES,0.78,0.94,0.14,user-reported real position; size unknown; lockout freeze
+2026-12-02T03:00Z,KXMLBNEXTTEAM Nathaniel Lowe Retires/No Team,YES,0.77,0.95,0.16,user-reported real position; size unknown; CLE GM said won't re-sign
