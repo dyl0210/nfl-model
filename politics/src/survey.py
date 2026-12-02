@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT.parent / "eda/src")); sys.path.insert(0, str(ROOT.parent / "src"))
+sys.path.insert(0, str(ROOT.parent / "eda/src"))
 from fetch import API, get, settled, ts  # noqa: E402
 
 COUNT = ["KXTRUTHSOCIAL", "KXTRUTHSOCIALD", "KXTRUMPGOLFD", "KXDCGOLFVISITCOUNT", "KXTRUMPDCGOLFDAYS", "KXTRUMPENDORSEMENTS",
