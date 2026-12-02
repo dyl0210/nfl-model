@@ -30,3 +30,5 @@ politics/data/raw/
 politics/data/*.parquet
 gas/data/raw/
 gas/data/*.parquet
+fin/data/raw/
+fin/data/*.parquet
