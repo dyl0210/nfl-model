@@ -33,3 +33,5 @@ gas/data/*.parquet
 fin/data/raw/
 fin/data/*.parquet
 nhl/data/season_sim_*.parquet
+nba/paper/injury_lines_*.csv
+nba/paper/injuries_*.csv
