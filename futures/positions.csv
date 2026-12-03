@@ -11,3 +11,4 @@ logged_at,market,side,entry_price_assumed,fair_at_entry,edge_at_entry,note
 2026-12-02T02:45Z,KXMLBNEXTTEAM Grisham Retires/No Team,YES,0.75,0.90,0.13,user-reported real position; size unknown; entry = ask at time; settles Dec 3
 2026-12-02T03:00Z,KXMLBNEXTTEAM Flaherty Retires/No Team,YES,0.78,0.94,0.14,user-reported real position; size unknown; lockout freeze
 2026-12-02T03:00Z,KXMLBNEXTTEAM Nathaniel Lowe Retires/No Team,YES,0.77,0.95,0.16,user-reported real position; size unknown; CLE GM said won't re-sign
+2026-12-03T15:00Z,DeBoer (Alabama) NOT fired/resigned by Feb 1 2027,STAYS,0.66,,,user-reported real position after Alabama AD vote of confidence tweet; now ~0.74 (CLV +8c)
