@@ -1,0 +1,160 @@
+"""Bond scanner: near-certain Kalshi contracts (95-99c) whose outcome is ALREADY decided by public data, settling soon.
+
+Verified bonds (outcome locked, only settlement left):
+  * NBA player props during / after games: if a player's live ESPN box score already meets the threshold
+    (points, rebounds, assists, threes, steals, blocks, PRA), the over YES cannot lose -> buy YES; if the game is
+    FINAL and he is under, the NO cannot lose -> buy NO.
+  * NBA game winner / spread / total markets for FINAL games still trading.
+Unverified candidates: any other open market in the watched series priced 95-99c on either side closing within
+MAX_H hours -- listed for a human to check (rules + source), never called safe.
+
+Read-only / paper: prints a table; never places orders. Profit shown assumes a resting order at the bid (no fee)
+and also the taker price after the fee.
+  python3 tools/bond_scanner.py            one scan
+  python3 tools/bond_scanner.py watch 2    rescan every 2 minutes, print only new verified bonds
+"""
+import json
+import math
+import re
+import sys
+import time
+import unicodedata
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+
+KAPI = "https://api.elections.kalshi.com/trade-api/v2"
+UA = {"User-Agent": "Mozilla/5.0"}
+MAX_H = 48
+LO = 0.94
+PROPS = {"KXNBAPTS": "pts", "KXNBAREB": "reb", "KXNBAAST": "ast", "KXNBA3PT": "tpm", "KXNBASTL": "stl",
+         "KXNBABLK": "blk", "KXNBAPRA": "pra"}
+GAME = ["KXNBAGAME", "KXNBASPREAD", "KXNBATOTAL"]
+OTHER = ["KXNHLGAME", "KXNHLTOTAL", "KXNFLGAME", "KXNCAAMBGAME", "KXNCAAWBGAME", "KXMLBNEXTTEAM", "KXNEXTTEAMMLB"]
+
+
+def j(url):
+    for k in range(6):
+        try:
+            return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30))
+        except urllib.error.HTTPError as e:
+            if e.code != 429:
+                return {}
+            time.sleep(2 * (k + 1))
+        except Exception:
+            time.sleep(2)
+    return {}
+
+
+def norm(n):
+    n = unicodedata.normalize("NFKD", str(n)).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z]", "", re.sub(r"\b(jr|sr|ii|iii|iv)\b", "", n))
+
+
+def fee(p):
+    return math.ceil(round(0.07 * p * (1 - p) * 100, 6)) / 100
+
+
+def markets(series):
+    out, cur = [], ""
+    for _ in range(5):
+        d = j(f"{KAPI}/markets?series_ticker={series}&status=open&limit=1000" + (f"&cursor={cur}" if cur else ""))
+        out += d.get("markets", []); cur = d.get("cursor")
+        if not cur or not d.get("markets"):
+            break
+    return out
+
+
+def nba_live():
+    """{normalized player name: (stats dict, state, short game name)} for today's and yesterday's games."""
+    from zoneinfo import ZoneInfo
+    res = {}
+    for off in (0, 1):
+        dt = datetime.fromtimestamp(time.time() - off * 86400, ZoneInfo("America/New_York"))
+        day, kday = dt.strftime("%Y%m%d"), dt.strftime("%y%b%d").upper()      # ESPN date, Kalshi event date
+        for e in j(f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={day}").get("events", []):
+            st = e["status"]["type"]["state"]           # pre / in / post
+            if st == "pre":
+                continue
+            s = j(f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={e['id']}")
+            for team in s.get("boxscore", {}).get("players", []):
+                for blk in team.get("statistics", []):
+                    keys = blk.get("keys", [])
+                    for a in blk.get("athletes", []):
+                        v = dict(zip(keys, a.get("stats", [])))
+                        if not v or v.get("minutes") in (None, "", "--"):
+                            continue
+                        num = lambda k: float(str(v.get(k, "0")).split("-")[0] or 0)
+                        stats = dict(pts=num("points"), reb=num("rebounds"), ast=num("assists"), stl=num("steals"), blk=num("blocks"),
+                                     tpm=float(str(v.get("threePointFieldGoalsMade-threePointFieldGoalsAttempted", "0-0")).split("-")[0] or 0))
+                        stats["pra"] = stats["pts"] + stats["reb"] + stats["ast"]
+                        res[(kday, norm(a["athlete"]["displayName"]))] = (stats, st, e.get("shortName"))
+    return res
+
+
+def scan():
+    now = time.time()
+    live = nba_live()
+    rows = []
+    for series, stat in PROPS.items():
+        for m in markets(series):
+            sub = m.get("yes_sub_title") or ""
+            if ":" not in sub:
+                continue
+            nm, line = sub.split(":", 1)
+            try:
+                k = int(line.strip().rstrip("+"))
+            except ValueError:
+                continue
+            kday = m["event_ticker"].split("-")[1][:7]                 # e.g. 26DEC03 -- same game date only
+            p = live.get((kday, norm(nm)))
+            if not p:
+                continue
+            stats, state, game = p
+            yb, ya = float(m.get("yes_bid_dollars") or 0), float(m.get("yes_ask_dollars") or 0)
+            if stats[stat] >= k and 0 < ya < 1:
+                rows.append(dict(kind="VERIFIED", why=f"{nm} has {stats[stat]:.0f} {stat} (needs {k}) [{state} {game}]",
+                                 buy="YES", ask=ya, bid=yb, ticker=m["ticker"], close=m["close_time"]))
+            elif state == "post" and stats[stat] < k and 0 < yb < 1:
+                rows.append(dict(kind="VERIFIED", why=f"{nm} FINAL {stats[stat]:.0f} {stat} (needed {k}) [{game}]",
+                                 buy="NO", ask=1 - yb, bid=1 - ya, ticker=m["ticker"], close=m["close_time"]))
+    for series in GAME + OTHER:
+        for m in markets(series):
+            try:
+                hrs = (datetime.fromisoformat(m["close_time"].replace("Z", "+00:00")).timestamp() - now) / 3600
+            except Exception:
+                continue
+            if hrs > MAX_H:
+                continue
+            yb, ya = float(m.get("yes_bid_dollars") or 0), float(m.get("yes_ask_dollars") or 0)
+            for side, ask, bid in (("YES", ya, yb), ("NO", 1 - yb if yb else 0, 1 - ya if ya else 0)):
+                if LO <= ask < 1:
+                    rows.append(dict(kind="CHECK", why=f"{m.get('title', '')[:60]} | {m.get('yes_sub_title', '')} ({hrs:.0f}h to close)",
+                                     buy=side, ask=round(ask, 2), bid=round(bid, 2), ticker=m["ticker"], close=m["close_time"]))
+    for r in rows:
+        r["profit_maker_at_bid"] = round(1 - r["bid"], 3) if 0 < r["bid"] < 1 else None
+        r["profit_taker"] = round(1 - r["ask"] - fee(r["ask"]), 3) if 0 < r["ask"] < 1 else None
+    rows = [r for r in rows if r["profit_taker"] is not None and (r["kind"] == "VERIFIED" or r["profit_taker"] >= 0)]
+    return sorted(rows, key=lambda r: (r["kind"] != "VERIFIED", -(r["profit_taker"] or 0)))
+
+
+def show(rows):
+    if not rows:
+        print("no bonds right now"); return
+    for r in rows:
+        print(f"{r['kind']:8s} buy {r['buy']:3s} ask {r['ask']:.2f} (taker +{r['profit_taker']:.2f}, resting at bid "
+              f"+{r['profit_maker_at_bid'] or 0:.2f}) | {r['why']} | {r['ticker']}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "watch":
+        seen = set(); mins = float(sys.argv[2]) if len(sys.argv) > 2 else 2
+        while True:
+            new = [r for r in scan() if r["kind"] == "VERIFIED" and (r["ticker"], r["buy"]) not in seen]
+            for r in new:
+                seen.add((r["ticker"], r["buy"]))
+            if new:
+                print(datetime.now(timezone.utc).strftime("%H:%M"), flush=True); show(new)
+            time.sleep(60 * mins)
+    else:
+        show(scan())
