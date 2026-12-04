@@ -77,6 +77,18 @@ def nba_live():
             if st == "pre":
                 continue
             s = j(f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={e['id']}")
+            pbp = {}
+            for pl in s.get("plays", []):
+                tx = pl.get("text", "")
+                m1 = re.match(r"(.+?) blocks ", tx)
+                if m1:
+                    pbp.setdefault(norm(m1.group(1)), {"blk": 0, "stl": 0, "tpm": 0})["blk"] += 1
+                m2 = re.search(r"\((.+?) steals\)", tx)
+                if m2:
+                    pbp.setdefault(norm(m2.group(1)), {"blk": 0, "stl": 0, "tpm": 0})["stl"] += 1
+                m3 = re.match(r"(.+?) makes .*three point", tx)
+                if m3:
+                    pbp.setdefault(norm(m3.group(1)), {"blk": 0, "stl": 0, "tpm": 0})["tpm"] += 1
             for team in s.get("boxscore", {}).get("players", []):
                 for blk in team.get("statistics", []):
                     keys = blk.get("keys", [])
@@ -88,8 +100,14 @@ def nba_live():
                         stats = dict(pts=num("points"), reb=num("rebounds"), ast=num("assists"), stl=num("steals"), blk=num("blocks"),
                                      tpm=float(str(v.get("threePointFieldGoalsMade-threePointFieldGoalsAttempted", "0-0")).split("-")[0] or 0))
                         stats["pra"] = stats["pts"] + stats["reb"] + stats["ast"]
+                        pc = pbp.get(norm(a["athlete"]["displayName"]), {"blk": 0, "stl": 0, "tpm": 0})
+                        for kk in ("blk", "stl", "tpm"):      # box score and play-by-play must agree (take the lower)
+                            stats[kk] = min(stats[kk], pc[kk])
                         res[(kday, norm(a["athlete"]["displayName"]))] = (stats, st, e.get("shortName"))
     return res
+
+
+SEEN = {}
 
 
 def scan():
@@ -112,10 +130,13 @@ def scan():
                 continue
             stats, state, game = p
             yb, ya = float(m.get("yes_bid_dollars") or 0), float(m.get("yes_ask_dollars") or 0)
-            if stats[stat] >= k and 0 < ya < 1:
+            key = (m["ticker"], stats[stat] >= k)
+            first = SEEN.setdefault(key, now)
+            stable = now - first >= 60
+            if stats[stat] >= k and 0 < ya < 1 and stable:
                 rows.append(dict(kind="VERIFIED", why=f"{nm} has {stats[stat]:.0f} {stat} (needs {k}) [{state} {game}]",
                                  buy="YES", ask=ya, bid=yb, ticker=m["ticker"], close=m["close_time"]))
-            elif state == "post" and stats[stat] < k and 0 < yb < 1:
+            elif state == "post" and stats[stat] < k and 0 < yb < 1 and stable:
                 rows.append(dict(kind="VERIFIED", why=f"{nm} FINAL {stats[stat]:.0f} {stat} (needed {k}) [{game}]",
                                  buy="NO", ask=1 - yb, bid=1 - ya, ticker=m["ticker"], close=m["close_time"]))
     for series in GAME + OTHER:
