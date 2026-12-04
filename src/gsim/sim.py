@@ -172,7 +172,7 @@ class Sim:
         team_rz_rate = rz.sum() / max(allc.sum(), 1)
         sh, rzf = {}, {}
         for pid, row in cnts.iterrows():
-            gp = [g for g in gids if g in played.get(pid, set()) or row[g] > 0]
+            gp = [g for g in gids if g in played.get(pid, set()) or row[g] > 0]   # snaps-based
             if not gp:
                 continue
             s = (row[gp] / tot[gp].clip(lower=1)).values
@@ -222,16 +222,27 @@ class Sim:
         return m, l, len(mine) / (len(mine) + K_SHRINK)
 
     def set_played(self, before):
-        """who appeared (target, carry, pass) in each team game before `before` -> used for shares over games played."""
-        key = before
-        if getattr(self, "_played_key", None) == key:
+        """games each player was ON THE FIELD for his team (offensive snaps > 0, nflverse snap counts) before `before`.
+        Using touches instead would average a backup's share only over games he was targeted -> inflated shares."""
+        if getattr(self, "_played_key", None) == before:
             return
-        q = self.p[self.p.game_date < before]
+        if not hasattr(self, "_snap_pl"):
+            sn = snaps(); sn = sn[(sn.offense_snaps > 0) & sn.game_id.notna()]
+            sn = sn.assign(gsis=sn.pfr_player_id.map(self.pfr2gsis)).dropna(subset=["gsis"])
+            gd = self.p.drop_duplicates("game_id").set_index("game_id").game_date
+            sn = sn[sn.game_id.isin(gd.index)].assign(date=lambda x: x.game_id.map(gd))
+            # snap-count team codes follow nflverse (LA, JAX, ...) like pbp
+            self._snap_pl = sn[["team", "gsis", "game_id", "date"]]
+        q = self._snap_pl[self._snap_pl.date < before]
         pl = {}
+        for (team, pid), gs in q.groupby(["team", "gsis"]).game_id:
+            pl.setdefault(team, {}).setdefault(pid, set()).update(gs)
+        # fall back to touches for any game missing from snap data
+        q2 = self.p[(self.p.game_date < before) & ~self.p.game_id.isin(set(q.game_id))]
         for col in ("receiver_player_id", "rusher_player_id", "passer_player_id"):
-            for (team, pid), gs in q[q[col].notna()].groupby(["posteam", col]).game_id:
+            for (team, pid), gs in q2[q2[col].notna()].groupby(["posteam", col]).game_id:
                 pl.setdefault(team, {}).setdefault(pid, set()).update(gs)
-        self.played, self._played_key = pl, key
+        self.played, self._played_key = pl, before
 
     def draw_plays(self, rng, counts, m, l, w, mult):
         N = len(counts); K = max(int(counts.max()), 1)

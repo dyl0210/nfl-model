@@ -751,6 +751,8 @@
    0
   ]
  },
- "alpha_t": 150.0,
- "alpha_c": 30.0
+ "alpha_t": 40,
+ "alpha_c": 30.0,
+ "share_gamma": 1.0,
+ "eff_sd": 0.15
 }
