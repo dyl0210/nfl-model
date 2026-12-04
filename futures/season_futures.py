@@ -169,7 +169,7 @@ def main(games_csv):
         pair, raw = m["ticker"].split("-")[1][2:], m["ticker"].split("-")[-1]
         me, o = t_(raw), t_(pair.replace(raw, "", 1))
         if me in ix and o in ix:
-            jobs.append(("h2h wins", f"{me} more wins than {o}", lambda z, i=ix[me], j=ix[o]: z["W"][:, i] > z["W"][:, j], m))
+            jobs.append(("h2h wins", f"{me} more wins than {o}", lambda z, i=ix[me], j=ix[o]: (z["W"][:, i] > z["W"][:, j]) + 0.5 * (z["W"][:, i] == z["W"][:, j]), m))   # equal wins settle 50/50 (Kalshi rules)
     for m in markets("KXNFLDIVISIONWINS"):
         d, n = m["ticker"].split("-")[1][2:], int(m["ticker"].split("-")[2])
         if d in DIVS:
