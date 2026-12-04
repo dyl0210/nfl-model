@@ -157,6 +157,9 @@ def sweep():
             yes_side = True
         else:                         # next-team: the news item must name the YES team (full name, word-bounded)
             yes_side = bool(outcome) and outcome != "retires no team" and re.search(r"\b" + re.escape(outcome) + r"\b", h["n"]) is not None
+            # "claimed X off waivers FROM Dallas" / "traded FROM Dallas": the named team is the OLD team, not the next one
+            if yes_side and re.search(r"\b(from|by|released by|waived by)\s+(the\s+)?" + re.escape(outcome) + r"\b", h["n"]):
+                yes_side = False
         if yes_side and r["ya"] < 0.90:
             lag.append({**line, "signal": "news matches YES but YES still cheap -> READ the item, then buy YES if it is official"})
         elif yes_side and 0.90 <= r["ya"] < 1:
