@@ -1,3 +1,4 @@
 logged_at_utc,bet,odds_decimal,odds_american,fair_sim,edge,note,result
 2026-12-02T23:06Z,Wembanyama 25+ pts AND under 3.5 3PM (TOR@SA 2026-12-02),1.75,-133,0.59,0.03,user-reported parlay (corrected to under 3.5 threes); sim 0.58-0.60; SA -15; Castle out,"WON (34 pts, 3 threes)"
 2026-12-02T23:09Z,Jokic 20+ pts AND under 3.5 3PM (DEN@PHI 2026-12-02),1.66,-152,0.664,0.1,user asked to price at 1.66x; DEN -6.5; PHI without Embiid/LeBron/Brown; not confirmed placed,"LOST (18 pts, 1 three; DEN lost 103-119)"
+2026-12-04T03:05Z,Giannis Antetokounmpo 1+ steals NO (WSH@MIA 2026-12-03),,,,,"user-reported NO; ESPN box/pbp show 0 steals, Kalshi YES 2c bid; Kalshi app 'Current 1' stale",pending (settles on official stats at 10:30 PM ET expiration)
