@@ -110,10 +110,69 @@ def nba_live():
 SEEN = {}
 
 
+NFL = {"KXNFLPASSCOMP": ("comp", 0), "KXNFLPASSYDS": ("pass", 5), "KXNFLRSHATT": ("ratt", 0), "KXNFLRSHYDS": ("rush", 10),
+       "KXNFLREC": ("rec", 0), "KXNFLRECYDS": ("recyds", 10), "KXNFLANYTD": ("td", 0), "KXNFLPASSTDS": ("passtd", 0)}
+
+
+def nfl_live():
+    """{(event code date, name): (stats, state, game)} for NFL games today; yards need a buffer (can go down)."""
+    from zoneinfo import ZoneInfo
+    res = {}
+    for e in j("https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard").get("events", []):
+        st = e["status"]["type"]["state"]
+        if st == "pre":
+            continue
+        kday = datetime.fromisoformat(e["date"].replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).strftime("%y%b%d").upper()
+        s = j(f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={e['id']}")
+        acc = {}
+        for team in s.get("boxscore", {}).get("players", []):
+            for blk in team.get("statistics", []):
+                keys = blk.get("keys", [])
+                for a in blk.get("athletes", []):
+                    v = dict(zip(keys, a.get("stats", [])))
+                    d = acc.setdefault(norm(a["athlete"]["displayName"]), dict(comp=0, pass_=0, ratt=0, rush=0, rec=0, recyds=0, td=0, passtd=0))
+                    f = lambda k: float(str(v.get(k, "0")).split("/")[0] or 0)
+                    if blk["name"] == "passing":
+                        d["comp"] = f("completions/passingAttempts"); d["pass_"] = f("passingYards"); d["passtd"] = f("passingTouchdowns")
+                    elif blk["name"] == "rushing":
+                        d["ratt"] = f("rushingAttempts"); d["rush"] = f("rushingYards"); d["td"] += f("rushingTouchdowns")
+                    elif blk["name"] == "receiving":
+                        d["rec"] = f("receptions"); d["recyds"] = f("receivingYards"); d["td"] += f("receivingTouchdowns")
+        for nm, d in acc.items():
+            d["pass"] = d.pop("pass_")
+            res[(kday, nm)] = (d, st, e.get("shortName"))
+    return res
+
+
 def scan():
     now = time.time()
     live = nba_live()
     rows = []
+    nlive = nfl_live()
+    for series, (stat, buf) in NFL.items():
+        for m in markets(series):
+            sub = m.get("yes_sub_title") or ""
+            if ":" not in sub:
+                continue
+            nm, line = sub.split(":", 1)
+            mm = re.search(r"(\d+)\+", line)
+            k = 1 if stat == "td" else (int(mm.group(1)) if mm else None)
+            if k is None:
+                continue
+            kday = m["event_ticker"].split("-")[1][:7]
+            p = nlive.get((kday, norm(nm)))
+            if not p:
+                continue
+            stats, state, game = p
+            yb, ya = float(m.get("yes_bid_dollars") or 0), float(m.get("yes_ask_dollars") or 0)
+            key = (m["ticker"], stats[stat] >= k + buf)
+            stable = now - SEEN.setdefault(key, now) >= 60
+            if stats[stat] >= k + buf and 0 < ya < 1 and stable:
+                rows.append(dict(kind="VERIFIED", why=f"NFL {nm} has {stats[stat]:.0f} {stat} (needs {k}{', +' + str(buf) + ' buffer' if buf else ''}) [{state} {game}]",
+                                 buy="YES", ask=ya, bid=yb, ticker=m["ticker"], close=m["close_time"]))
+            elif state == "post" and stats[stat] < k and 0 < yb < 1 and stable:
+                rows.append(dict(kind="VERIFIED", why=f"NFL {nm} FINAL {stats[stat]:.0f} {stat} (needed {k}) [{game}]",
+                                 buy="NO", ask=1 - yb, bid=1 - ya, ticker=m["ticker"], close=m["close_time"]))
     for series, stat in PROPS.items():
         for m in markets(series):
             sub = m.get("yes_sub_title") or ""
