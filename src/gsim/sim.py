@@ -193,7 +193,11 @@ class Sim:
                     act[k] += 0.25 * m * act[k] / sum(act.values())
                     if tot_same > 0 and k in same:
                         act[k] += 0.75 * m * same[k] / tot_same
-        other = max(0.02, 1 - sum(act.values()))
+        gam = self.prm.get("share_gamma", 1.0)
+        if act and gam != 1.0:      # concentrate volume on the top of the depth chart (fitted on 2025)
+            tot_a = sum(act.values()); pw = {k: v ** gam for k, v in act.items()}; z = sum(pw.values())
+            act = {k: tot_a * v / z for k, v in pw.items()}
+        other = max(self.prm.get("other_min", 0.02), 1 - sum(act.values()))
         return act, other, {k: rzf.get(k, 1.0) for k in act}
 
     def recent(self, team, pid, before):
@@ -277,10 +281,14 @@ class Sim:
                     r = res.setdefault(k, dict(tgt=np.zeros(N, int), rec=np.zeros(N, int), recyds=np.zeros(N), car=np.zeros(N, int),
                                                rshyds=np.zeros(N), rec_td=np.zeros(N, int), rush_td=np.zeros(N, int)))
                     if kind == "tgt":
-                        y = vals[..., 0] * np.where(vals[..., 0] > 0, eff[:, None], 1.0)
+                        es = prm.get("eff_sd", 0.0)
+                        pe = np.exp(es * rng.standard_normal(N) - es ** 2 / 2)[:, None]
+                        y = vals[..., 0] * np.where(vals[..., 0] > 0, eff[:, None] * pe, 1.0)
                         r["tgt"] = cnt[k]; r["rec"] = (vals[..., 1] * mask).sum(1).astype(int); r["recyds"] = (y * mask).sum(1)
                     else:
-                        y = vals[..., 0] * np.where(vals[..., 0] > 0, eff[:, None], 1.0)
+                        es = prm.get("eff_sd", 0.0)
+                        pe = np.exp(es * rng.standard_normal(N) - es ** 2 / 2)[:, None]
+                        y = vals[..., 0] * np.where(vals[..., 0] > 0, eff[:, None] * pe, 1.0)
                         r["car"] = cnt[k]; r["rshyds"] = (y * mask).sum(1)
                     r.setdefault("rzf_" + kind, rzf[k])
             # allocate TDs
