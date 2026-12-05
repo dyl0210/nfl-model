@@ -131,6 +131,27 @@ def main(kind, path):
         sims = {r.player: sim_rec(r, catches) for r in proj.itertuples()}
     else:
         sims = {r.player: rng.normal(r.yds, 0.29 * r.yds, 200000) for r in proj.itertuples()}
+    # anchor on a book line when the projection file carries one (tools/book_props.py): rescale / refit so the
+    # SIMULATED P(X > line) equals the books' no-vig P(over). Keeps the skewed shape (QB scrambles, backup WRs)
+    # instead of assuming mean = median.
+    if "line" in proj.columns and "p_over" in proj.columns:
+        from scipy.stats import nbinom
+        pl = proj.set_index("player")
+        for k in list(sims):
+            line, po = float(pl.loc[k, "line"]), float(pl.loc[k, "p_over"])
+            if kind in ("rush", "rec", "pass"):
+                x = np.asarray(sims[k], float); q = np.quantile(x, 1 - po)
+                if q > 0:
+                    sims[k] = x * (line / q)
+            elif kind == "recs":
+                lo, hi, p_ = 0.05, 20.0, 1 / 1.2
+                for _ in range(50):
+                    mu = (lo + hi) / 2
+                    if nbinom.sf(np.floor(line), mu * p_ / (1 - p_), p_) < po:
+                        lo = mu
+                    else:
+                        hi = mu
+                sims[k] = rng.negative_binomial(mu * p_ / (1 - p_), p_, 200000)
     rows = []
     for m in markets:
         mm = re.match(r"(.+?):\s*(\d+)\+", m.get("yes_sub_title") or "")
