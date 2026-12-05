@@ -43,14 +43,19 @@ def fee(p):
 
 
 def spot_vol(coin):
-    s = j(f"https://api.coinbase.com/v2/prices/{coin}-USD/spot")
+    # exchange ticker = last trade (the v2 "spot" endpoint lagged ~1% during the Dec 5 flash crash)
+    s = j(f"https://api.exchange.coinbase.com/products/{coin}-USD/ticker")
     c = j(f"https://api.exchange.coinbase.com/products/{coin}-USD/candles?granularity=60")
-    if not s or not c:
+    if not s or not c or "price" not in s:
         return None, None
     closes = np.array([x[4] for x in sorted(c)], float)        # oldest -> newest
-    r = np.diff(np.log(closes))
-    vol = max(np.std(r[-120:]), np.std(r[-300:]))
-    return float(s["data"]["amount"]), float(vol)
+    S = float(s["price"])
+    r = np.diff(np.log(np.append(closes, S)))
+    vol = max(np.std(r[-15:]), np.std(r[-120:]), np.std(r[-300:]))
+    # a >2% move in the last 15 min = crash/squeeze regime: snap-backs are fat-tailed -> no bonds
+    if abs(math.log(S / closes[-15])) > 0.02:
+        vol *= 3
+    return S, float(vol)
 
 
 def scan(max_min=65):
