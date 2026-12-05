@@ -101,7 +101,10 @@ def nba_live():
                                      tpm=float(str(v.get("threePointFieldGoalsMade-threePointFieldGoalsAttempted", "0-0")).split("-")[0] or 0))
                         stats["pra"] = stats["pts"] + stats["reb"] + stats["ast"]
                         pc = pbp.get(norm(a["athlete"]["displayName"]), {"blk": 0, "stl": 0, "tpm": 0})
-                        for kk in ("blk", "stl", "tpm"):      # box score and play-by-play must agree (take the lower)
+                        # box score vs play-by-play: YES checks use the LOWER count, NO checks the HIGHER one (pbp text
+                        # can miss a make, e.g. a three described without "three point" -> false FINAL-under NO)
+                        for kk in ("blk", "stl", "tpm"):
+                            stats[kk + "_hi"] = max(stats[kk], pc[kk])
                             stats[kk] = min(stats[kk], pc[kk])
                         res[(kday, norm(a["athlete"]["displayName"]))] = (stats, st, e.get("shortName"))
     return res
@@ -195,7 +198,8 @@ def scan():
             if stats[stat] >= k and 0 < ya < 1 and stable:
                 rows.append(dict(kind="VERIFIED", why=f"{nm} has {stats[stat]:.0f} {stat} (needs {k}) [{state} {game}]",
                                  buy="YES", ask=ya, bid=yb, ticker=m["ticker"], close=m["close_time"]))
-            elif state == "post" and stats[stat] < k and 0 < yb < 1 and stable:
+            elif state == "post" and stats.get(stat + "_hi", stats[stat]) < k and 0 < yb < 0.5 and stable:
+                # yb < 0.5: if the market still bids YES high on a FINAL game, our data is probably wrong -> no alert
                 rows.append(dict(kind="VERIFIED", why=f"{nm} FINAL {stats[stat]:.0f} {stat} (needed {k}) [{game}]",
                                  buy="NO", ask=1 - yb, bid=1 - ya, ticker=m["ticker"], close=m["close_time"]))
     for series in GAME + OTHER:
