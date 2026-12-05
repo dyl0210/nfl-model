@@ -173,7 +173,7 @@ def scan():
             if stats[stat] >= k + buf and 0 < ya < 1 and stable:
                 rows.append(dict(kind="VERIFIED", why=f"NFL {nm} has {stats[stat]:.0f} {stat} (needs {k}{', +' + str(buf) + ' buffer' if buf else ''}) [{state} {game}]",
                                  buy="YES", ask=ya, bid=yb, ticker=m["ticker"], close=m["close_time"]))
-            elif state == "post" and stats[stat] < k and 0 < yb < 1 and stable:
+            elif state == "post" and stats[stat] < k and 0 < yb < 0.5 and stable:
                 rows.append(dict(kind="VERIFIED", why=f"NFL {nm} FINAL {stats[stat]:.0f} {stat} (needed {k}) [{game}]",
                                  buy="NO", ask=1 - yb, bid=1 - ya, ticker=m["ticker"], close=m["close_time"]))
     for series, stat in PROPS.items():
