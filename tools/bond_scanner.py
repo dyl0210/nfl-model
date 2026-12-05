@@ -89,6 +89,14 @@ def nba_live():
                 m3 = re.match(r"(.+?) makes .*three point", tx)
                 if m3:
                     pbp.setdefault(norm(m3.group(1)), {"blk": 0, "stl": 0, "tpm": 0})["tpm"] += 1
+                m4 = re.match(r"(.+?) (?:defensive|offensive) rebound", tx)
+                if m4 and "team" not in m4.group(1).lower():
+                    pbp.setdefault(norm(m4.group(1)), {"blk": 0, "stl": 0, "tpm": 0}).setdefault("reb", 0)
+                    pbp[norm(m4.group(1))]["reb"] += 1
+                m5 = re.search(r"\((.+?) assists\)", tx)
+                if m5:
+                    pbp.setdefault(norm(m5.group(1)), {"blk": 0, "stl": 0, "tpm": 0}).setdefault("ast", 0)
+                    pbp[norm(m5.group(1))]["ast"] += 1
             for team in s.get("boxscore", {}).get("players", []):
                 for blk in team.get("statistics", []):
                     keys = blk.get("keys", [])
@@ -99,13 +107,15 @@ def nba_live():
                         num = lambda k: float(str(v.get(k, "0")).split("-")[0] or 0)
                         stats = dict(pts=num("points"), reb=num("rebounds"), ast=num("assists"), stl=num("steals"), blk=num("blocks"),
                                      tpm=float(str(v.get("threePointFieldGoalsMade-threePointFieldGoalsAttempted", "0-0")).split("-")[0] or 0))
-                        stats["pra"] = stats["pts"] + stats["reb"] + stats["ast"]
                         pc = pbp.get(norm(a["athlete"]["displayName"]), {"blk": 0, "stl": 0, "tpm": 0})
+                        pc = {"reb": 0, "ast": 0, **pc}
                         # box score vs play-by-play: YES checks use the LOWER count, NO checks the HIGHER one (pbp text
                         # can miss a make, e.g. a three described without "three point" -> false FINAL-under NO)
-                        for kk in ("blk", "stl", "tpm"):
+                        for kk in ("blk", "stl", "tpm", "reb", "ast"):
                             stats[kk + "_hi"] = max(stats[kk], pc[kk])
                             stats[kk] = min(stats[kk], pc[kk])
+                        stats["pra"] = stats["pts"] + stats["reb"] + stats["ast"]
+                        stats["pra_hi"] = stats["pts"] + stats["reb_hi"] + stats["ast_hi"]
                         res[(kday, norm(a["athlete"]["displayName"]))] = (stats, st, e.get("shortName"))
     return res
 
@@ -194,7 +204,7 @@ def scan():
             yb, ya = float(m.get("yes_bid_dollars") or 0), float(m.get("yes_ask_dollars") or 0)
             key = (m["ticker"], stats[stat] >= k)
             first = SEEN.setdefault(key, now)
-            stable = now - first >= 60
+            stable = now - first >= (240 if state == "in" else 60)    # live stats get revised mid-game (Dec 4 SA@DAL)
             if stats[stat] >= k and 0 < ya < 1 and stable:
                 rows.append(dict(kind="VERIFIED", why=f"{nm} has {stats[stat]:.0f} {stat} (needs {k}) [{state} {game}]",
                                  buy="YES", ask=ya, bid=yb, ticker=m["ticker"], close=m["close_time"]))
