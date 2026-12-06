@@ -183,7 +183,7 @@ def scan():
             if stats[stat] >= k + buf and 0 < ya < 1 and stable:
                 rows.append(dict(kind="VERIFIED", why=f"NFL {nm} has {stats[stat]:.0f} {stat} (needs {k}{', +' + str(buf) + ' buffer' if buf else ''}) [{state} {game}]",
                                  buy="YES", ask=ya, bid=yb, ticker=m["ticker"], close=m["close_time"]))
-            elif state == "post" and stats[stat] < k and 0 < yb < 0.5 and stable:
+            elif state == "post" and stats[stat] < k and 0 < yb <= 0.15 and stable:
                 rows.append(dict(kind="VERIFIED", why=f"NFL {nm} FINAL {stats[stat]:.0f} {stat} (needed {k}) [{game}]",
                                  buy="NO", ask=1 - yb, bid=1 - ya, ticker=m["ticker"], close=m["close_time"]))
     for series, stat in PROPS.items():
@@ -208,8 +208,8 @@ def scan():
             if stats[stat] >= k and 0 < ya < 1 and stable:
                 rows.append(dict(kind="VERIFIED", why=f"{nm} has {stats[stat]:.0f} {stat} (needs {k}) [{state} {game}]",
                                  buy="YES", ask=ya, bid=yb, ticker=m["ticker"], close=m["close_time"]))
-            elif state == "post" and stats.get(stat + "_hi", stats[stat]) < k and 0 < yb < 0.5 and stable:
-                # yb < 0.5: if the market still bids YES high on a FINAL game, our data is probably wrong -> no alert
+            elif state == "post" and stats.get(stat + "_hi", stats[stat]) < k and 0 < yb <= 0.15 and stable:
+                # yb <= 0.15: if anyone still bids YES >15c on a FINAL game, assume they see the official stat (ESPN missed a Clingan block Dec 5)
                 rows.append(dict(kind="VERIFIED", why=f"{nm} FINAL {stats[stat]:.0f} {stat} (needed {k}) [{game}]",
                                  buy="NO", ask=1 - yb, bid=1 - ya, ticker=m["ticker"], close=m["close_time"]))
     for series in GAME + OTHER:
