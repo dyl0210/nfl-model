@@ -205,7 +205,9 @@ def scan():
             key = (m["ticker"], stats[stat] >= k)
             first = SEEN.setdefault(key, now)
             stable = now - first >= (240 if state == "in" else 60)    # live stats get revised mid-game (Dec 4 SA@DAL)
-            if stats[stat] >= k and 0 < ya < 1 and stable:
+            # reb/ast are judgement calls ESPN revises even after 4+ min (Ace Bailey 6->5 reb, Dec 6): live YES needs +1 cushion
+            cush = 1 if state == "in" and stat in ("reb", "ast", "pra") else 0
+            if stats[stat] >= k + cush and 0 < ya < 1 and stable:
                 rows.append(dict(kind="VERIFIED", why=f"{nm} has {stats[stat]:.0f} {stat} (needs {k}) [{state} {game}]",
                                  buy="YES", ask=ya, bid=yb, ticker=m["ticker"], close=m["close_time"]))
             elif state == "post" and stats.get(stat + "_hi", stats[stat]) < k and 0 < yb <= 0.15 and stable:
