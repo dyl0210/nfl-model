@@ -160,6 +160,12 @@ def sweep():
             # "claimed X off waivers FROM Dallas" / "traded FROM Dallas": the named team is the OLD team, not the next one
             if yes_side and re.search(r"\b(from|by|released by|waived by)\s+(the\s+)?" + re.escape(outcome) + r"\b", h["n"]):
                 yes_side = False
+            # "New Orleans Pelicans: Acquired G Jalen Green from Phoenix for G Dejounte Murray" -> Murray LEAVES the
+            # team in the "<Team>:" prefix (ESPN transactions format), so that team is not his next team
+            pre, _, body = h["text"].partition(":")
+            if yes_side and body and re.search(r"\b" + re.escape(outcome) + r"\b", norm(pre)) \
+                    and re.search(r"\bfor\b.*\b" + re.escape(who) + r"\b", norm(body)):
+                yes_side = False
         if yes_side and r["ya"] < 0.90:
             lag.append({**line, "signal": "news matches YES but YES still cheap -> READ the item, then buy YES if it is official"})
         elif yes_side and 0.90 <= r["ya"] < 1:
