@@ -144,7 +144,7 @@ def nfl_live():
                 for a in blk.get("athletes", []):
                     v = dict(zip(keys, a.get("stats", [])))
                     d = acc.setdefault(norm(a["athlete"]["displayName"]), dict(comp=0, pass_=0, ratt=0, rush=0, rec=0, recyds=0, td=0, passtd=0))
-                    f = lambda k: float(str(v.get(k, "0")).split("/")[0] or 0)
+                    f = lambda k: num(v.get(k, "0"))
                     if blk["name"] == "passing":
                         d["comp"] = f("completions/passingAttempts"); d["pass_"] = f("passingYards"); d["passtd"] = f("passingTouchdowns")
                     elif blk["name"] == "rushing":
@@ -240,11 +240,23 @@ def show(rows):
               f"+{r['profit_maker_at_bid'] or 0:.2f}) | {r['why']} | {r['ticker']}")
 
 
+def num(x):
+    """ESPN box values like '12', '3/5', '--' (stat not yet populated) -> float; unparseable -> 0."""
+    try:
+        return float(str(x).split("/")[0] or 0)
+    except ValueError:
+        return 0.0
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "watch":
         seen = set(); mins = float(sys.argv[2]) if len(sys.argv) > 2 else 2
         while True:
-            new = [r for r in scan() if r["kind"] == "VERIFIED" and (r["ticker"], r["buy"]) not in seen]
+            try:
+                rows = scan()
+            except Exception as ex:          # one bad ESPN payload must not kill the watcher
+                print("ERROR", repr(ex)[:200], flush=True); time.sleep(60 * mins); continue
+            new = [r for r in rows if r["kind"] == "VERIFIED" and (r["ticker"], r["buy"]) not in seen]
             for r in new:
                 seen.add((r["ticker"], r["buy"]))
             if new:
