@@ -28,11 +28,11 @@ SERIES_RX = re.compile(r"NEXTTEAM|COACHOUT|NEXTCOACH|NEWCOACH|COACHONDATE|TRADE|
 LEAGUES = {"nfl": "football/nfl", "nba": "basketball/nba", "nhl": "hockey/nhl", "mlb": "baseball/mlb"}
 NEWS = ["football/nfl", "basketball/nba", "hockey/nhl", "baseball/mlb", "football/college-football",
         "basketball/mens-college-basketball", "basketball/womens-college-basketball"]
-ACTION = re.compile(r"\b(fired|resign|stepping down|steps down|out as|parted ways|relieved|hired|hire|named|agreed|"
+ACTION = re.compile(r"\b(fired|resign|stepping down|steps down|out as|parted ways|relieved of|hired|hire|named|agreed|"
                     r"signed|signs|sign|acquired|traded|trade|waived|released|retire|nominated|confirmed|leaving|departs)", re.I)
 
 
-OUT_ACT = re.compile(r"\b(fired|fires|resign|resigns|stepping down|steps down|out as|parted ways|part ways|relieved|leaving|"
+OUT_ACT = re.compile(r"\b(fired|fires|resign|resigns|stepping down|steps down|out as|parted ways|part ways|relieved of|leaving|"
                      r"leaves|departs|retire|retires|ousted|dismiss)", re.I)
 HIRE_ACT = re.compile(r"\b(hire|hires|hired|named|finalizes|finalized|agreed|agrees|to become|tabbed|lands)", re.I)
 TRADE_ACT = re.compile(r"\b(traded|trade|acquired|acquire|deal sends|sends)", re.I)
