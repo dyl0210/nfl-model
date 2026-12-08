@@ -144,6 +144,7 @@ def nfl_live():
                 for a in blk.get("athletes", []):
                     v = dict(zip(keys, a.get("stats", [])))
                     d = acc.setdefault(norm(a["athlete"]["displayName"]), dict(comp=0, pass_=0, ratt=0, rush=0, rec=0, recyds=0, td=0, passtd=0))
+                    d.setdefault("_pk", pkey(a["athlete"]["displayName"]))
                     f = lambda k: num(v.get(k, "0"))
                     if blk["name"] == "passing":
                         d["comp"] = f("completions/passingAttempts"); d["pass_"] = f("passingYards"); d["passtd"] = f("passingTouchdowns")
@@ -151,8 +152,25 @@ def nfl_live():
                         d["ratt"] = f("rushingAttempts"); d["rush"] = f("rushingYards"); d["td"] += f("rushingTouchdowns")
                     elif blk["name"] == "receiving":
                         d["rec"] = f("receptions"); d["recyds"] = f("receivingYards"); d["td"] += f("receivingTouchdowns")
+        # play-by-play cross-check for catches (Dec 7: ESPN box briefly logged a Javonte Williams RUN as a catch)
+        pc = {}
+        for dr in s.get("drives", {}).get("previous", []) + ([s["drives"]["current"]] if s.get("drives", {}).get("current") else []):
+            for pl in dr.get("plays", []):
+                tx = pl.get("text", "")
+                if " pass " not in tx or re.search(r"incomplete|INTERCEPTED|No Play|TWO-POINT|REVERSED", tx):
+                    continue
+                mr = re.search(r" pass [^.]*?to ([A-Z][a-z]*)\.([A-Z][A-Za-z'\-]+)", tx)
+                if not mr:
+                    continue
+                y = re.search(r"for (-?\d+) yards?|for no gain", tx[mr.end():])
+                c = pc.setdefault((mr.group(1)[0].lower() + mr.group(2).lower()), [0, 0])
+                c[0] += 1; c[1] += int(y.group(1)) if y and y.group(1) else 0
         for nm, d in acc.items():
             d["pass"] = d.pop("pass_")
+            pk = d.pop("_pk")
+            if d["rec"] or d["recyds"]:
+                c = pc.get(pk, [0, 0])
+                d["rec"] = min(d["rec"], c[0]); d["recyds"] = min(d["recyds"], c[1])
             res[(kday, nm)] = (d, st, e.get("shortName"))
     return res
 
@@ -240,6 +258,13 @@ def show(rows):
     for r in rows:
         print(f"{r['kind']:8s} buy {r['buy']:3s} ask {r['ask']:.2f} (taker +{r['profit_taker']:.2f}, resting at bid "
               f"+{r['profit_maker_at_bid'] or 0:.2f}) | {r['why']} | {r['ticker']}")
+
+
+def pkey(name):
+    """'Javonte Williams' -> 'jwilliams' (ESPN NFL play-by-play writes J.Williams / Ja.Williams)."""
+    w = [x for x in re.sub(r"[^a-z' \-]", "", unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()).split()
+         if x not in ("jr", "sr", "ii", "iii", "iv")]
+    return (w[0][0] + w[-1]) if len(w) >= 2 else "".join(w)
 
 
 def num(x):
