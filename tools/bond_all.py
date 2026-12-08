@@ -147,6 +147,8 @@ def sweep():
             team = norm(mt.group(1)).strip() if mt else None
         hits = [x for x in news if league_ok(r["series"], x["src"]) and re.search(r"\b" + re.escape(who) + r"\b", x["n"])
                 and act.search(x["text"]) and "interim" not in x["n"]
+                # "Alabama fires OC Grubb ... DeBoer is staying" (Dec 7): coordinator moves / stay news are not the head coach out
+                and not (kind == "out" and re.search(r"\b(coordinator|assistant|staying|stays|remain|remains|committed|extension)\b", x["n"]))
                 and (team is None or re.search(r"\b" + re.escape(team) + r"\b", x["n"]))]
         if not hits:
             continue
