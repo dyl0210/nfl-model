@@ -35,7 +35,7 @@ ACTION = re.compile(r"\b(fired|resign|stepping down|steps down|out as|parted way
 OUT_ACT = re.compile(r"\b(fired|fires|resign|resigns|stepping down|steps down|out as|parted ways|part ways|relieved of|leaving|"
                      r"leaves|departs|retire|retires|ousted|dismiss)", re.I)
 HIRE_ACT = re.compile(r"\b(hire|hires|hired|named|finalizes|finalized|agreed|agrees|to become|tabbed|lands)", re.I)
-TRADE_ACT = re.compile(r"\b(traded|trade|acquired|acquire|deal sends|sends)", re.I)
+TRADE_ACT = re.compile(r"\b(traded|acquired|acquire|deal sends|sends)\b", re.I)
 MOVE_ACT = re.compile(r"\b(signed|signs|agreed to terms|agrees|acquired|traded|claimed|joins|finalizes)", re.I)
 
 
@@ -148,6 +148,8 @@ def sweep():
         hits = [x for x in news if league_ok(r["series"], x["src"]) and re.search(r"\b" + re.escape(who) + r"\b", x["n"])
                 and act.search(x["text"]) and "interim" not in x["n"]
                 # "Alabama fires OC Grubb ... DeBoer is staying" (Dec 7): coordinator moves / stay news are not the head coach out
+                # rumor columns ("Shams' Inside Pass: NBA buzz on Anthony Davis ... trades", Dec 8) are not a trade
+                and not (kind == "trade" and re.search(r"\b(buzz|rumou?rs?|inside pass|intel|could|would|might|interest|talks|monitoring|sources say)\b", x["n"]))
                 and not (kind == "out" and re.search(r"\b(coordinator|assistant|staying|stays|remain|remains|committed|extension)\b", x["n"]))
                 and (team is None or re.search(r"\b" + re.escape(team) + r"\b", x["n"]))]
         if not hits:
