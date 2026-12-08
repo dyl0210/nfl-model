@@ -1,1 +1,6 @@
-/tmp/claude-0/-home-user-nfl-model/100994f3-ddb3-5505-828b-8bcf5f17da7b/scratchpad/hormuz_live/release_20261208.log
+09:00:36 start; latest data dates {'chokepoint6': datetime.date(2026, 11, 29), 'chokepoint1': datetime.date(2026, 11, 29), 'chokepoint2': datetime.date(2026, 11, 29), 'chokepoint4': datetime.date(2026, 11, 29)}
+13:21:28 NEW DATA chokepoint2 through 2026-12-06: daily [28, 28, 28, 31, 28, 27, 25] sum 195 max 31
+13:50:48 NEW DATA chokepoint6 through 2026-12-06: daily [7, 1, 1, 6, 0, 2, 2] sum 19 max 7
+14:09:38 NEW DATA chokepoint1 through 2026-12-06: daily [55, 43, 47, 42, 44, 53, 49] sum 333 max 55
+14:14:32 NEW DATA chokepoint4 through 2026-12-06: daily [33, 31, 28, 29, 31, 32, 26] sum 210 max 33
+done
